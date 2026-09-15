@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>OptiStock — Connexion</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div class="login-shell">
+  <div class="login-card">
+    <div class="wordmark-main">Opti<strong>Stock</strong></div>
+    <p class="wordmark-tag">Pilotage de stock — PME industrielle</p>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+    <form th:action="@{/login}" method="post">
+      <label>Identifiant
+        <input type="text" name="username" required="required" autofocus="autofocus"/>
+      </label>
+      <label>Mot de passe
+        <input type="password" name="password" required="required"/>
+      </label>
+      <button type="submit" class="btn-primary" style="width:100%;">Se connecter</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

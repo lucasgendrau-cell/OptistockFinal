@@ -1,0 +1,28 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: audit-service
+  config:
+    import: optional:configserver:http://localhost:8888
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/audit_db
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+optistock:
+  jwt:
+    secret: ${JWT_SECRET:SqxhZYK9bK/8g2U4GKXuxmyqnRPkQmXmxPDfx1k9p7A=}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

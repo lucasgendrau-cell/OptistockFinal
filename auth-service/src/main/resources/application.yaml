@@ -1,0 +1,44 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+  config:
+    import: optional:configserver:http://localhost:8888
+  datasource:
+    url: jdbc:postgresql://localhost:5432/auth_db
+    username: postgres
+    password: Pasword@12
+  jpa:
+    hibernate:
+      # "update" pour avancer vite en dev. A remplacer par une vraie migration
+      # (Flyway/Liquibase) + ddl-auto: validate avant toute mise en prod.
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+optistock:
+  jwt:
+    # Cle HS256 (32 octets) encodee en base64, generee aleatoirement pour ce
+    # depot. A dupliquer telle quelle dans gateway (meme secret des deux
+    # cotes), puis a terme a deplacer dans le repo OptiStockConfig partage.
+    secret: ${JWT_SECRET:SqxhZYK9bK/8g2U4GKXuxmyqnRPkQmXmxPDfx1k9p7A=}
+    expiration-minutes: 60
+  seed:
+    admin-password: ${ADMIN_SEED_PASSWORD:changeit}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

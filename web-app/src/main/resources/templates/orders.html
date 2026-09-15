@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>OptiStock — Commandes</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/sidebar :: sidebar('orders')}"></div>
+  <main>
+    <header class="screen-head">
+      <div><h1>Commandes</h1><p class="subtle">Cycle commandée → expédiée → en livraison → livrée</p></div>
+    </header>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">OK</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+
+    <div class="panel" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN'}">
+      <h2>Nouvelle commande</h2>
+      <form th:action="@{/orders}" method="post" class="form-grid">
+        <label>Produit
+          <select name="productId" required="required">
+            <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+          </select>
+        </label>
+        <label>Id fournisseur<input type="number" name="supplierId" min="1" required="required"/></label>
+        <label>Quantité<input type="number" name="quantity" min="1" required="required"/></label>
+        <label>Livraison prévue<input type="date" name="expectedDeliveryDate"/></label>
+        <button type="submit" class="btn-primary">Commander</button>
+      </form>
+      <p class="subtle" style="margin-top:10px;">
+        L'id fournisseur est temporaire tant que la page Référentiels ne gère pas encore les fournisseurs
+        avec un id visible directement — à recouper avec la page Référentiels pour l'instant.
+      </p>
+    </div>
+
+    <table class="data-table">
+      <thead><tr><th>N°</th><th>Produit</th><th>Fournisseur</th><th>Quantité</th><th>Statut</th><th>Livraison prévue</th><th th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN' or currentRole == 'FOURNISSEUR'}">Action</th></tr></thead>
+      <tbody>
+        <tr th:each="o : ${orders}">
+          <td class="mono" th:text="${o.id()}">-</td>
+          <td class="mono" th:text="${o.productId()}">-</td>
+          <td class="mono" th:text="${o.supplierId()}">-</td>
+          <td class="mono" th:text="${o.quantity()}">-</td>
+          <td th:switch="${o.status()}">
+            <span th:case="'COMMANDEE'"><span class="status-dot dot-orange"></span>Commandée</span>
+            <span th:case="'EXPEDIEE'"><span class="status-dot dot-blue"></span>Expédiée</span>
+            <span th:case="'EN_LIVRAISON'"><span class="status-dot dot-blue"></span>En livraison</span>
+            <span th:case="'LIVREE'"><span class="status-dot dot-green"></span>Livrée</span>
+            <span th:case="*" th:text="${o.status()}">-</span>
+          </td>
+          <td class="mono" th:text="${o.expectedDeliveryDate()}">-</td>
+          <td>
+            <form th:if="${o.status() != 'LIVREE'}" th:action="@{'/orders/' + ${o.id()} + '/status'}" method="post" style="display:inline;">
+              <input type="hidden" name="status" th:value="${o.status() == 'COMMANDEE'} ? 'EXPEDIEE' : (${o.status() == 'EXPEDIEE'} ? 'EN_LIVRAISON' : 'LIVREE')"/>
+              <button type="submit" class="btn-primary" style="padding:5px 10px;font-size:12px;">Étape suivante</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(orders)}"><td colspan="7" class="subtle">Aucune commande pour l'instant.</td></tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+</body>
+</html>

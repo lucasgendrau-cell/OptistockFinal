@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>OptiStock — Messagerie</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+  <style>
+    .chat-layout{display:grid;grid-template-columns:240px 1fr;border:1px solid var(--border);border-radius:4px;overflow:hidden;height:420px;background:var(--surface);}
+    .chat-list{border-right:1px solid var(--border);overflow:auto;}
+    .chat-item{display:block;padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border);text-decoration:none;color:var(--ink);}
+    .chat-item.active{background:var(--bg);font-weight:600;}
+    .chat-thread{display:flex;flex-direction:column;padding:16px;gap:10px;overflow:auto;}
+    .msg{max-width:70%;padding:9px 12px;border-radius:6px;font-size:13px;}
+    .msg.received{background:var(--bg);border:1px solid var(--border);align-self:flex-start;}
+    .msg.sent{background:var(--blue);color:#fff;align-self:flex-end;}
+    .compose{margin-top:auto;display:flex;gap:8px;padding-top:10px;}
+    .compose input{flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:4px;font-family:var(--font-ui);}
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/sidebar :: sidebar('messages')}"></div>
+  <main>
+    <header class="screen-head">
+      <div><h1>Messagerie</h1><p class="subtle">Employé ↔ Manager · Fournisseur ↔ Manager/Admin · Manager/Admin ↔ tous</p></div>
+    </header>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+
+    <div class="chat-layout">
+      <div class="chat-list">
+        <a th:each="c : ${conversations}"
+           th:href="@{'/messages/' + ${c.id()}}"
+           class="chat-item"
+           th:classappend="${activeConversationId != null and activeConversationId == c.id()} ? 'active' : ''"
+           th:text="${c.user1Username() == currentUsername ? c.user2Username() : c.user1Username()}">contact</a>
+        <p th:if="${#lists.isEmpty(conversations)}" class="subtle" style="padding:14px;">Aucune conversation.</p>
+      </div>
+      <div class="chat-thread">
+        <div th:each="m : ${thread}"
+             class="msg"
+             th:classappend="${m.senderUsername() == currentUsername} ? 'sent' : 'received'"
+             th:text="${m.content()}">message</div>
+        <p th:if="${thread == null}" class="subtle">Choisissez une conversation à gauche, ou écrivez à quelqu'un ci-dessous.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px;">
+      <h2>Nouveau message</h2>
+      <form th:action="@{/messages}" method="post" class="form-grid">
+        <label>Destinataire (identifiant)<input type="text" name="recipientUsername" required="required"/></label>
+        <label>Message<input type="text" name="content" required="required"/></label>
+        <button type="submit" class="btn-primary">Envoyer</button>
+      </form>
+    </div>
+  </main>
+</div>
+</body>
+</html>

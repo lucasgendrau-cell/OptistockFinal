@@ -1,0 +1,30 @@
+server:
+  port: 8222
+
+spring:
+  application:
+    name: gateway
+  config:
+    import: optional:configserver:http://localhost:8888
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+optistock:
+  jwt:
+    # DOIT rester identique au secret d'auth-service. Duplique ici en
+    # attendant que les deux le lisent depuis le meme repo OptiStockConfig.
+    secret: ${JWT_SECRET:SqxhZYK9bK/8g2U4GKXuxmyqnRPkQmXmxPDfx1k9p7A=}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # pas de "gateway" ici : cet endpoint actuator n'existe que sur le
+        # flavor reactif (webflux), pas sur gateway-server-webmvc utilise ici.
+        # /actuator/mappings liste les routes enregistrees a la place.
+        include: health, info, mappings

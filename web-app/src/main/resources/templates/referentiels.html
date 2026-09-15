@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>OptiStock — Référentiels</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/sidebar :: sidebar('referentiels')}"></div>
+  <main>
+    <header class="screen-head">
+      <div><h1>Référentiels</h1><p class="subtle">Catégories, fournisseurs, emplacements</p></div>
+    </header>
+
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+
+    <div class="panel" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN'}">
+      <h2>Nouvelle catégorie</h2>
+      <form th:action="@{/referentiels/categories}" method="post" class="form-grid">
+        <label>Nom<input type="text" name="name" required="required"/></label>
+        <button type="submit" class="btn-primary">Ajouter</button>
+      </form>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Nom</th></tr></thead>
+      <tbody>
+        <tr th:each="c : ${categories}"><td th:text="${c.name()}">-</td></tr>
+        <tr th:if="${#lists.isEmpty(categories)}"><td class="subtle">Aucune catégorie.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="panel" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN'}" style="margin-top:24px;">
+      <h2>Nouveau fournisseur</h2>
+      <form th:action="@{/referentiels/suppliers}" method="post" class="form-grid">
+        <label>Nom<input type="text" name="name" required="required"/></label>
+        <label>Email<input type="email" name="email" required="required"/></label>
+        <label>Téléphone<input type="text" name="phone"/></label>
+        <label>Adresse<input type="text" name="address"/></label>
+        <button type="submit" class="btn-primary">Ajouter</button>
+      </form>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th></tr></thead>
+      <tbody>
+        <tr th:each="s : ${suppliers}">
+          <td th:text="${s.name()}">-</td><td th:text="${s.email()}">-</td><td th:text="${s.phone()}">-</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(suppliers)}"><td colspan="3" class="subtle">Aucun fournisseur.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="panel" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN'}" style="margin-top:24px;">
+      <h2>Nouvel emplacement</h2>
+      <form th:action="@{/referentiels/locations}" method="post" class="form-grid">
+        <label>Nom<input type="text" name="name" required="required"/></label>
+        <label>Description<input type="text" name="description"/></label>
+        <button type="submit" class="btn-primary">Ajouter</button>
+      </form>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Nom</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr th:each="l : ${locations}"><td th:text="${l.name()}">-</td><td th:text="${l.description()}">-</td></tr>
+        <tr th:if="${#lists.isEmpty(locations)}"><td colspan="2" class="subtle">Aucun emplacement.</td></tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+</body>
+</html>

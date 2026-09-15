@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>OptiStock — Accès refusé</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div class="login-shell">
+  <div class="login-card">
+    <div class="wordmark-main">Opti<strong>Stock</strong></div>
+    <div class="alert alert-error" th:text="${message}">Accès refusé</div>
+    <a href="/dashboard" class="btn-primary">Retour au tableau de bord</a>
+  </div>
+</div>
+</body>
+</html>

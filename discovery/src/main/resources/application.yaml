@@ -1,0 +1,23 @@
+server:
+  port: 8761
+
+spring:
+  application:
+    name: discovery
+  config:
+    import: optional:configserver:http://localhost:8888
+
+eureka:
+  client:
+    # ce service EST le registre : il ne doit pas s'enregistrer lui-meme ni
+    # interroger un autre registre
+    register-with-eureka: false
+    fetch-registry: false
+  server:
+    wait-time-in-ms-when-sync-empty: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

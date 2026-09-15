@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>OptiStock — Entrées / Sorties</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/sidebar :: sidebar('stock')}"></div>
+  <main>
+    <header class="screen-head">
+      <div><h1>Entrées / Sorties de stock</h1><p class="subtle">Chaque opération génère un mouvement tracé</p></div>
+    </header>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">OK</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+
+    <p class="subtle" th:if="${#lists.isEmpty(products) or #lists.isEmpty(locations)}">
+      Il faut au moins un produit et un emplacement — voir <a href="/products">Produits</a> et
+      <a href="/referentiels">Référentiels</a>.
+    </p>
+
+    <div class="panel">
+      <h2>Entrée</h2>
+      <form th:action="@{/stock/entries}" method="post" class="form-grid">
+        <label>Produit
+          <select name="productId" required="required">
+            <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+          </select>
+        </label>
+        <label>Emplacement
+          <select name="locationId" required="required">
+            <option th:each="l : ${locations}" th:value="${l.id()}" th:text="${l.name()}"></option>
+          </select>
+        </label>
+        <label>Quantité<input type="number" name="quantity" min="1" required="required"/></label>
+        <label>Motif<input type="text" name="reason"/></label>
+        <button type="submit" class="btn-primary">Valider l'entrée</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Sortie</h2>
+      <form th:action="@{/stock/exits}" method="post" class="form-grid">
+        <label>Produit
+          <select name="productId" required="required">
+            <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+          </select>
+        </label>
+        <label>Emplacement
+          <select name="locationId" required="required">
+            <option th:each="l : ${locations}" th:value="${l.id()}" th:text="${l.name()}"></option>
+          </select>
+        </label>
+        <label>Quantité<input type="number" name="quantity" min="1" required="required"/></label>
+        <label>Motif<input type="text" name="reason"/></label>
+        <button type="submit" class="btn-primary">Valider la sortie</button>
+      </form>
+      <p class="subtle" style="margin-top:10px;">Une sortie supérieure au stock disponible est refusée par stock-service (HTTP 400).</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>
