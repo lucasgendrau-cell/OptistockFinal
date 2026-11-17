@@ -2,11 +2,16 @@ package com.stock_service.config;
 
 import com.stock_service.model.Category;
 import com.stock_service.model.Location;
+import com.stock_service.model.Movement;
+import com.stock_service.model.MovementType;
 import com.stock_service.model.Product;
+import com.stock_service.model.Stock;
 import com.stock_service.model.Supplier;
 import com.stock_service.repository.CategoryRepository;
 import com.stock_service.repository.LocationRepository;
+import com.stock_service.repository.MovementRepository;
 import com.stock_service.repository.ProductRepository;
+import com.stock_service.repository.StockRepository;
 import com.stock_service.repository.SupplierRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -14,6 +19,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * Donnees de demonstration inserees UNIQUEMENT si la base est vide (aucune
@@ -31,7 +37,9 @@ public class DemoDataSeedConfig {
     public CommandLineRunner seedDemoData(CategoryRepository categoryRepository,
                                           SupplierRepository supplierRepository,
                                           LocationRepository locationRepository,
-                                          ProductRepository productRepository) {
+                                          ProductRepository productRepository,
+                                          StockRepository stockRepository,
+                                          MovementRepository movementRepository) {
         return args -> {
             if (categoryRepository.count() > 0) {
                 return;
@@ -45,18 +53,30 @@ public class DemoDataSeedConfig {
             Category transmission = categoryRepository.save(new Category(null, "Transmission"));
             categoryRepository.save(new Category(null, "Consommables"));
 
-            locationRepository.save(new Location(null, "Entrepot A", "Allee 1 - racks bas"));
-            locationRepository.save(new Location(null, "Entrepot B", "Zone de reception"));
-            locationRepository.save(new Location(null, "Atelier", "Bord de ligne de production"));
+            Location entrepotA = locationRepository.save(new Location(null, "Entrepot A", "Allee 1 - racks bas"));
+            Location entrepotB = locationRepository.save(new Location(null, "Entrepot B", "Zone de reception"));
+            Location atelier = locationRepository.save(new Location(null, "Atelier", "Bord de ligne de production"));
 
-            productRepository.save(new Product(null, "VM8-042", "Vis M8 x 40 inox",
+            Product vis = productRepository.save(new Product(null, "VM8-042", "Vis M8 x 40 inox",
                     "Boite de 100", new BigDecimal("12.50"), 50, visserie, visto));
-            productRepository.save(new Product(null, "EC-M8", "Ecrou M8 inox",
+            Product ecrou = productRepository.save(new Product(null, "EC-M8", "Ecrou M8 inox",
                     "Boite de 200", new BigDecimal("8.90"), 40, visserie, visto));
-            productRepository.save(new Product(null, "CB-042", "Courroie B-42",
+            Product courroie = productRepository.save(new Product(null, "CB-042", "Courroie B-42",
                     "Courroie trapezoidale", new BigDecimal("24.00"), 10, transmission, acme));
-            productRepository.save(new Product(null, "RL-6204", "Roulement 6204-2RS",
+            Product roulement = productRepository.save(new Product(null, "RL-6204", "Roulement 6204-2RS",
                     "Roulement a billes etanche", new BigDecimal("6.75"), 20, transmission, acme));
+
+            // Stock initial trace comme un vrai mouvement d'entree (RG05 : tout stock a une origine).
+            Object[][] initial = {
+                    {vis, entrepotA, 180}, {vis, atelier, 25}, {ecrou, entrepotA, 60},
+                    {courroie, entrepotB, 6}, {roulement, entrepotA, 45}};
+            for (Object[] line : initial) {
+                Product product = (Product) line[0];
+                int quantity = (Integer) line[2];
+                stockRepository.save(new Stock(null, quantity, product, (Location) line[1]));
+                movementRepository.save(new Movement(null, MovementType.IN, quantity, LocalDateTime.now(),
+                        "Stock initial (reprise du tableur)", product, "admin"));
+            }
         };
     }
 }
