@@ -49,7 +49,7 @@ Détails : [README-DOCKER.md](README-DOCKER.md).
 ## Tests
 | Niveau | Outil | Volume |
 |---|---|---|
-| Unitaires (services, règles métier, sécurité) | JUnit 5, Mockito, AssertJ | 66 |
+| Unitaires (services, règles métier, sécurité) | JUnit 5, Mockito, AssertJ | 62 |
 | Sécurité web (`@PreAuthorize` réellement appliqué) | `@WebMvcTest` + spring-security-test | 4 |
 | Chargement du contexte Spring sur vraies bases | `@SpringBootTest` | 9 |
 | Fonctionnels de bout en bout (navigateur) | Playwright | 72 vérifications |

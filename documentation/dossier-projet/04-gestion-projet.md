@@ -33,6 +33,7 @@ sécurité, dépendances JPA manquantes, champ d'état mal placé dans `Product`
 ## Planning des itérations
 
 ```mermaid
+%%{init: {'gantt': {'barHeight': 26, 'fontSize': 15, 'sectionFontSize': 15, 'leftPadding': 230, 'barGap': 6}}}%%
 gantt
     title Itérations du projet OptiStock
     dateFormat  YYYY-MM-DD

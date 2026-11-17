@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<title>OptiStock — Dossier de projet CDA</title>
+<style>
+$highlighting-css$
+</style>
+<link rel="stylesheet" href="dossier.css"/>
+</head>
+<body>
+<section class="cover">
+  <div class="cover-band"></div>
+  <div class="cover-body">
+    <p class="cover-kicker">Titre professionnel Concepteur Développeur d'Applications — RNCP 37873 — niveau 6</p>
+    <h1 class="cover-title">Opti<span>Stock</span></h1>
+    <p class="cover-sub">Application web de pilotage des stocks<br/>pour une PME industrielle</p>
+    <p class="cover-type">Dossier de projet</p>
+    <table class="cover-meta">
+      <tr><td>Candidat</td><td>[Prénom NOM — à compléter]</td></tr>
+      <tr><td>Organisme de formation</td><td>[Centre de formation — à compléter]</td></tr>
+      <tr><td>Session</td><td>[Session — à compléter]</td></tr>
+      <tr><td>Architecture</td><td>Microservices Spring Boot 4 · Spring Cloud · PostgreSQL · MongoDB · Docker</td></tr>
+    </table>
+  </div>
+</section>
+<nav class="toc" id="toc"><h1 class="toc-title">Sommaire</h1>__TOC__</nav>
+<main class="content">
+$body$
+</main>
+<script src="mermaid.min.js"></script>
+<script>
+  document.querySelectorAll('pre.mermaid').forEach(function (pre) {
+    var div = document.createElement('div');
+    div.className = 'mermaid';
+    div.textContent = pre.textContent;
+    pre.replaceWith(div);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true }, sequence: { useMaxWidth: true },
+    gantt: { useMaxWidth: true }, fontFamily: 'Helvetica, Arial, sans-serif' });
+  mermaid.run({ querySelector: '.mermaid' }).then(function () { window.__mermaidDone = true; })
+    .catch(function (e) { window.__mermaidError = String(e); window.__mermaidDone = true; });
+</script>
+</body>
+</html>

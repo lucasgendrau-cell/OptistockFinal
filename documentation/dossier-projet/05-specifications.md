@@ -17,32 +17,12 @@ table de rôles n'aurait apporté que de la complexité.
 
 ```mermaid
 flowchart LR
-    E([Employé])
-    M([Manager])
-    A([Administrateur])
-    F([Fournisseur])
-    subgraph OptiStock
-      UC1[Se connecter / se déconnecter]
-      UC2[Consulter catalogue et stock]
-      UC3[Enregistrer entrée / sortie]
-      UC4[Consulter les mouvements]
-      UC5[Gérer produits et référentiels]
-      UC6[Transférer / faire un inventaire]
-      UC7[Gérer les commandes fournisseurs]
-      UC8[Suivre l'état d'une commande]
-      UC9[Demander un réapprovisionnement]
-      UC10[Consulter son portail]
-      UC11[Échanger des messages]
-      UC12[Gérer les comptes]
-      UC13[Consulter le journal d'audit]
-      UC14[Consulter le tableau de bord]
-    end
-    E --- UC1 & UC2 & UC3 & UC4 & UC11 & UC14
-    M --- UC1 & UC5 & UC6 & UC7 & UC9 & UC11 & UC14
-    A --- UC12 & UC13
-    F --- UC1 & UC8 & UC10 & UC11
-    M -. hérite .-> E
-    A -. hérite .-> M
+    E([Employé]) --> UC1[Se connecter] & UC2[Consulter catalogue,<br/>stock, mouvements] & UC3[Entrée / sortie<br/>de stock] & UC11[Messagerie] & UC14[Tableau de bord]
+    M([Manager]) --> UC5[Gérer produits<br/>et référentiels] & UC6[Transfert /<br/>inventaire] & UC7[Gérer les<br/>commandes] & UC9[Demander un<br/>réapprovisionnement]
+    A([Administrateur]) --> UC12[Gérer les comptes] & UC13[Journal d'audit]
+    F([Fournisseur]) --> UC10[Consulter son portail] & UC8[Avancer le statut<br/>de ses commandes] & UC1b[Se connecter] & UC11b[Messagerie]
+    M -. hérite des droits de .-> E
+    A -. hérite des droits de .-> M
 ```
 
 Le manager dispose de tous les droits de l'employé ; l'administrateur de tous
