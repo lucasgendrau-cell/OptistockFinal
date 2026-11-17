@@ -1,5 +1,6 @@
 package com.stock_service.controller;
 
+import com.stock_service.audit.AuditPublisher;
 import com.stock_service.security.StockSecurityConfig;
 import com.stock_service.service.ProductService;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,9 @@ class ProductControllerSecurityTest {
 
     @MockitoBean
     private ProductService productService;
+
+    @MockitoBean
+    private AuditPublisher auditPublisher;
 
     private static final String PRODUCT_JSON = "{\"reference\":\"VM8-042\",\"name\":\"Vis M8\","
             + "\"price\":12.50,\"minimumQuantity\":50,\"category\":{\"id\":1},\"supplier\":{\"id\":1}}";

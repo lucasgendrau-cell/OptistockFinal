@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Erreur')}"></head>
+<body>
+<main class="login-shell" id="main-content">
+  <div class="login-card">
+    <p class="wordmark-main">Opti<strong>Stock</strong></p>
+    <h1 style="font-size:18px;margin:12px 0;" th:switch="${status}">
+      <span th:case="404">Page introuvable</span>
+      <span th:case="403">Accès refusé</span>
+      <span th:case="*">Une erreur est survenue</span>
+    </h1>
+    <p class="subtle" th:text="'Code ' + ${status}">Code</p>
+    <p style="margin-top:16px;"><a href="/" class="btn-primary">Retour à l'accueil</a></p>
+  </div>
+</main>
+</body>
+</html>

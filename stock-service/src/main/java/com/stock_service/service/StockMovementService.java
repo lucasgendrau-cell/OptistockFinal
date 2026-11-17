@@ -1,5 +1,6 @@
 package com.stock_service.service;
 
+import com.stock_service.dto.StockAdjustmentRequest;
 import com.stock_service.dto.StockEntryRequest;
 import com.stock_service.dto.StockExitRequest;
 import com.stock_service.dto.StockTransferRequest;
@@ -100,6 +101,29 @@ public class StockMovementService {
         return saveMovement(MovementType.TRANSFER, request.quantity(), reason, product, username);
     }
 
+    /**
+     * Inventaire : remplace la quantite d'un emplacement par la quantite
+     * reellement comptee. Le mouvement ADJUSTMENT enregistre l'ecart absolu
+     * et la raison (ancienne -> nouvelle quantite) pour l'audit.
+     */
+    @Transactional
+    public Movement recordAdjustment(StockAdjustmentRequest request, String username) {
+        Product product = getProduct(request.productId());
+        Location location = getLocation(request.locationId());
+        Stock stock = findOrCreateStock(product, location);
+        int previous = stock.getQuantity();
+        stock.setQuantity(request.newQuantity());
+        stockRepository.save(stock);
+        String reason = "Inventaire " + location.getName() + " : " + previous + " -> " + request.newQuantity()
+                + (request.reason() == null || request.reason().isBlank() ? "" : " (" + request.reason() + ")");
+        return saveMovement(MovementType.ADJUSTMENT, Math.abs(request.newQuantity() - previous), reason, product, username);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Stock> getAllStocks() {
+        return stockRepository.findAll();
+    }
+
     public List<Stock> getStockByProduct(Long productId) {
         return stockRepository.findByProductId(productId);
     }
@@ -109,7 +133,7 @@ public class StockMovementService {
     }
 
     public List<Movement> getAllMovements() {
-        return movementRepository.findAll();
+        return movementRepository.findAllByOrderByMovementDateDesc();
     }
 
     private void ensureSufficient(Stock stock, Integer requestedQuantity, String productReference) {

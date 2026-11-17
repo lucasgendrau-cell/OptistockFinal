@@ -1,58 +1,59 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <title>OptiStock — Messagerie</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}"/>
-  <style>
-    .chat-layout{display:grid;grid-template-columns:240px 1fr;border:1px solid var(--border);border-radius:4px;overflow:hidden;height:420px;background:var(--surface);}
-    .chat-list{border-right:1px solid var(--border);overflow:auto;}
-    .chat-item{display:block;padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border);text-decoration:none;color:var(--ink);}
-    .chat-item.active{background:var(--bg);font-weight:600;}
-    .chat-thread{display:flex;flex-direction:column;padding:16px;gap:10px;overflow:auto;}
-    .msg{max-width:70%;padding:9px 12px;border-radius:6px;font-size:13px;}
-    .msg.received{background:var(--bg);border:1px solid var(--border);align-self:flex-start;}
-    .msg.sent{background:var(--blue);color:#fff;align-self:flex-end;}
-    .compose{margin-top:auto;display:flex;gap:8px;padding-top:10px;}
-    .compose input{flex:1;padding:9px 10px;border:1px solid var(--border);border-radius:4px;font-family:var(--font-ui);}
-  </style>
-</head>
+<head th:replace="~{fragments/head :: head('Messagerie')}"></head>
 <body>
 <div class="app-shell">
   <div th:replace="~{fragments/sidebar :: sidebar('messages')}"></div>
   <main id="main-content">
     <header class="screen-head">
-      <div><h1>Messagerie</h1><p class="subtle">Employé ↔ Manager · Fournisseur ↔ Manager/Admin · Manager/Admin ↔ tous</p></div>
+      <div><h1>Messagerie</h1><p class="subtle">Échanges internes 1-à-1 — les destinataires proposés dépendent de votre rôle</p></div>
     </header>
 
-    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
     <div class="chat-layout">
-      <div class="chat-list">
-        <a th:each="c : ${conversations}"
-           th:href="@{'/messages/' + ${c.id()}}"
-           class="chat-item"
-           th:classappend="${activeConversationId != null and activeConversationId == c.id()} ? 'active' : ''"
-           th:text="${c.user1Username() == currentUsername ? c.user2Username() : c.user1Username()}">contact</a>
-        <p th:if="${#lists.isEmpty(conversations)}" class="subtle" style="padding:14px;">Aucune conversation.</p>
-      </div>
-      <div class="chat-thread">
-        <div th:each="m : ${thread}"
-             class="msg"
-             th:classappend="${m.senderUsername() == currentUsername} ? 'sent' : 'received'"
-             th:text="${m.content()}">message</div>
-        <p th:if="${thread == null}" class="subtle">Choisissez une conversation à gauche, ou écrivez à quelqu'un ci-dessous.</p>
-      </div>
+      <nav class="chat-list" aria-label="Conversations">
+        <a th:each="c : ${conversations}" th:href="@{'/messages/' + ${c.id()}}" class="chat-item"
+           th:classappend="${activeConversationId != null and activeConversationId == c.id()} ? 'active'">
+          <span><span th:text="${c.otherUsername()}">contact</span>
+            <small th:text="${c.lastMessageAt() != null ? #temporals.format(c.lastMessageAt(), 'dd/MM HH:mm') : ''}"></small></span>
+          <span class="badge badge-blue" th:if="${c.unreadCount() > 0}" th:text="${c.unreadCount()}"
+                th:attr="aria-label=${c.unreadCount()} + ' message(s) non lu(s)'">1</span>
+        </a>
+        <p th:if="${#lists.isEmpty(conversations)}" class="empty" style="padding:14px;">Aucune conversation.</p>
+      </nav>
+      <section class="chat-thread" aria-live="polite" aria-label="Fil de discussion">
+        <th:block th:if="${thread != null}">
+          <h2 th:text="'Conversation avec ' + ${activeContact}">Conversation</h2>
+          <div th:each="m : ${thread}" class="msg" th:classappend="${m.senderUsername() == currentUsername} ? 'sent' : 'received'">
+            <span th:text="${m.content()}">message</span>
+            <time th:text="${m.senderUsername()} + ' · ' + ${#temporals.format(m.sentAt(), 'dd/MM HH:mm')}">-</time>
+          </div>
+          <form th:action="@{/messages}" method="post" class="chat-reply">
+            <input type="hidden" name="recipientUsername" th:value="${activeContact}"/>
+            <input type="hidden" name="conversationId" th:value="${activeConversationId}"/>
+            <label class="sr-only" for="reply">Votre réponse</label>
+            <input id="reply" type="text" name="content" required="required" maxlength="2000" placeholder="Écrire une réponse..."/>
+            <button type="submit" class="btn-primary">Envoyer</button>
+          </form>
+        </th:block>
+        <p th:if="${thread == null}" class="empty">Choisissez une conversation à gauche, ou écrivez un nouveau message ci-dessous.</p>
+      </section>
     </div>
 
-    <div class="panel" style="margin-top:20px;">
-      <h2>Nouveau message</h2>
-      <form th:action="@{/messages}" method="post" class="form-grid">
-        <label>Destinataire (identifiant)<input type="text" name="recipientUsername" required="required"/></label>
-        <label>Message<input type="text" name="content" required="required"/></label>
+    <section class="panel" style="margin-top:20px;" aria-labelledby="new-msg">
+      <h2 id="new-msg">Nouveau message</h2>
+      <form th:action="@{/messages}" method="post" class="form-grid" th:unless="${#lists.isEmpty(contacts)}">
+        <label>Destinataire
+          <select name="recipientUsername" required="required">
+            <option th:each="u : ${contacts}" th:value="${u.username()}" th:text="${u.username()} + ' (' + ${u.role()} + ')'"></option>
+          </select>
+        </label>
+        <label class="full">Message<textarea name="content" required="required" maxlength="2000"></textarea></label>
         <button type="submit" class="btn-primary">Envoyer</button>
       </form>
-    </div>
+      <p class="empty" th:if="${#lists.isEmpty(contacts)}">Aucun destinataire disponible pour votre rôle.</p>
+    </section>
   </main>
 </div>
 </body>

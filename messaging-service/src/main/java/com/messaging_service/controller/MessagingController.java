@@ -1,7 +1,8 @@
 package com.messaging_service.controller;
 
+import com.messaging_service.client.dto.UserSummary;
+import com.messaging_service.dto.ConversationSummary;
 import com.messaging_service.dto.SendMessageRequest;
-import com.messaging_service.model.Conversation;
 import com.messaging_service.model.Message;
 import com.messaging_service.model.Role;
 import com.messaging_service.service.MessagingService;
@@ -37,8 +38,15 @@ public class MessagingController {
     }
 
     @GetMapping("/conversations")
-    public ResponseEntity<List<Conversation>> getConversations(@AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(messagingService.getConversationsFor(jwt.getSubject()));
+    public ResponseEntity<List<ConversationSummary>> getConversations(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(messagingService.getConversationSummariesFor(jwt.getSubject()));
+    }
+
+    /** Liste des destinataires autorises pour l'utilisateur connecte (matrice des contacts). */
+    @GetMapping("/contacts")
+    public ResponseEntity<List<UserSummary>> getContacts(@AuthenticationPrincipal Jwt jwt) {
+        Role role = Role.valueOf(jwt.getClaimAsString("role"));
+        return ResponseEntity.ok(messagingService.getAllowedContacts(jwt.getSubject(), role));
     }
 
     @GetMapping("/conversations/{id}")

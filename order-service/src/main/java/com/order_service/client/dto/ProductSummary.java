@@ -1,13 +1,20 @@
 package com.order_service.client.dto;
 
 /**
- * Vue minimale d'un Product de stock-service, telle qu'exposee par
- * GET /api/products/{id}. On ne recopie que ce dont order-service a besoin,
- * pas l'entite complete.
+ * Projection minimale d'un produit de stock-service (Jackson ignore les
+ * autres champs). supplier permet de deduire le fournisseur de la commande
+ * au lieu de le faire saisir a la main.
  */
 public record ProductSummary(
         Long id,
         String reference,
-        String name
+        String name,
+        SupplierRef supplier
 ) {
+    public ProductSummary(Long id, String reference, String name) {
+        this(id, reference, name, null);
+    }
+
+    public record SupplierRef(Long id, String name) {
+    }
 }

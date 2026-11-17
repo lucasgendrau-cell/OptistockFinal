@@ -35,6 +35,17 @@ public class AuthController {
      * cette route : elle n'expose que username + role, jamais le mot de
      * passe.
      */
+    /**
+     * Annuaire minimal (username + role des comptes ACTIFS) consomme par
+     * messaging-service pour proposer a l'utilisateur la liste des contacts
+     * qu'il a le droit de joindre. Route litterale : prioritaire sur
+     * /users/{username}.
+     */
+    @GetMapping("/users/directory")
+    public ResponseEntity<java.util.List<UserSummary>> getDirectory() {
+        return ResponseEntity.ok(authService.getDirectory());
+    }
+
     @GetMapping("/users/{username}")
     public ResponseEntity<UserSummary> getUser(@PathVariable String username) {
         return ResponseEntity.ok(authService.getUserSummary(username));

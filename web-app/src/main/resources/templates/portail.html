@@ -1,65 +1,78 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <title>OptiStock — Portail fournisseur</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}"/>
-</head>
+<head th:replace="~{fragments/head :: head('Portail fournisseur')}"></head>
 <body>
 <div class="app-shell">
   <div th:replace="~{fragments/sidebar :: sidebar('portail')}"></div>
   <main id="main-content">
     <header class="screen-head">
-      <div><h1>Portail fournisseur</h1><p class="subtle" th:if="${supplierId != null}">Fournisseur n°<span th:text="${supplierId}">-</span> — accès restreint à vos données</p></div>
+      <div><h1>Portail fournisseur</h1>
+        <p class="subtle" th:if="${supplierId != null}">
+          <span th:text="${supplierName != null} ? ${supplierName} : 'Fournisseur n°' + ${supplierId}">Fournisseur</span>
+          — accès restreint aux données de ce fournisseur</p></div>
     </header>
 
-    <div class="alert alert-success" th:if="${success}" th:text="${success}">OK</div>
-    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
-    <p class="banner" style="background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;font-size:12.5px;border-radius:4px;padding:10px 14px;margin:16px 0;">
-      Seuls les produits et mouvements liés à ce fournisseur sont visibles ici — aucune autre donnée d'OptiStock n'est accessible depuis cette page.
-    </p>
-
-    <div class="panel" th:if="${(currentRole == 'MANAGER' or currentRole == 'ADMIN')} and ${supplierId != null}">
-      <h2>Demander un réapprovisionnement</h2>
-      <form th:action="@{'/portail/' + ${supplierId} + '/restock-request'}" method="post" class="form-grid">
-        <label style="grid-column:1/-1;">Message
-          <input type="text" name="message" required="required" placeholder="Stock sous seuil, pouvez-vous réapprovisionner ?"/>
-        </label>
-        <button type="submit" class="btn-primary">Envoyer</button>
-      </form>
-    </div>
-
-    <div class="panel">
-      <h2>Produits</h2>
+    <section class="panel" th:if="${suppliers != null}" aria-labelledby="choose">
+      <h2 id="choose">Choisir un fournisseur</h2>
       <table class="data-table">
-        <thead><tr><th>Référence</th><th>Nom</th><th>Seuil</th></tr></thead>
+        <thead><tr><th scope="col">Fournisseur</th><th scope="col">Email</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
         <tbody>
-          <tr th:each="p : ${products}">
-            <td class="mono" th:text="${p.reference()}">-</td>
-            <td th:text="${p.name()}">-</td>
-            <td class="mono" th:text="${p.minimumQuantity()}">-</td>
+          <tr th:each="s : ${suppliers}">
+            <td th:text="${s.name()}">-</td><td th:text="${s.email()}">-</td>
+            <td><a class="btn-secondary btn-small" th:href="@{'/portail/' + ${s.id()}}">Ouvrir le portail</a></td>
           </tr>
-          <tr th:if="${#lists.isEmpty(products)}"><td colspan="3" class="subtle">Aucun produit.</td></tr>
+          <tr th:if="${#lists.isEmpty(suppliers)}"><td colspan="3" class="empty">Aucun fournisseur.</td></tr>
         </tbody>
       </table>
-    </div>
+    </section>
 
-    <div class="panel">
-      <h2>Mouvements liés à ces produits</h2>
-      <table class="data-table">
-        <thead><tr><th>Date</th><th>Produit</th><th>Type</th><th>Quantité</th></tr></thead>
-        <tbody>
-          <tr th:each="m : ${movements}">
-            <td class="mono" th:text="${#temporals.format(m.movementDate(), 'dd/MM/yyyy HH:mm')}">-</td>
-            <td th:text="${m.product() != null ? m.product().name() : '-'}">-</td>
-            <td th:text="${m.type()}">-</td>
-            <td class="mono" th:text="${m.quantity()}">-</td>
-          </tr>
-          <tr th:if="${#lists.isEmpty(movements)}"><td colspan="4" class="subtle">Aucun mouvement.</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <th:block th:if="${supplierId != null}">
+      <p class="alert alert-info">Seuls les produits et mouvements liés à ce fournisseur sont visibles ici.</p>
+
+      <section class="panel" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN'}" aria-labelledby="restock">
+        <h2 id="restock">Demander un réapprovisionnement</h2>
+        <form th:action="@{'/portail/' + ${supplierId} + '/restock-request'}" method="post" class="form-grid">
+          <label class="full">Message
+            <textarea name="message" required="required" maxlength="2000">Bonjour, notre stock est sous le seuil minimum, pouvez-vous nous réapprovisionner ?</textarea>
+          </label>
+          <button type="submit" class="btn-primary">Envoyer dans la messagerie du fournisseur</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="pp">
+        <h2 id="pp">Produits fournis</h2>
+        <table class="data-table">
+          <thead><tr><th scope="col">Référence</th><th scope="col">Nom</th><th scope="col">Catégorie</th><th scope="col" class="num">Seuil</th></tr></thead>
+          <tbody>
+            <tr th:each="p : ${products}">
+              <td class="mono" th:text="${p.reference()}">-</td>
+              <td th:text="${p.name()}">-</td>
+              <td th:text="${p.category() != null ? p.category().name() : '-'}">-</td>
+              <td class="num mono" th:text="${p.minimumQuantity()}">-</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(products)}"><td colspan="4" class="empty">Aucun produit.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="panel" aria-labelledby="pm">
+        <h2 id="pm">Mouvements de ces produits</h2>
+        <table class="data-table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Produit</th><th scope="col">Type</th><th scope="col" class="num">Quantité</th></tr></thead>
+          <tbody>
+            <tr th:each="m : ${movements}">
+              <td class="mono" th:text="${#temporals.format(m.movementDate(), 'dd/MM/yyyy HH:mm')}">-</td>
+              <td th:text="${m.product() != null ? m.product().reference() : '-'}">-</td>
+              <td th:replace="~{fragments/movement-type :: type(${m.type()})}">-</td>
+              <td class="num mono" th:text="${m.quantity()}">-</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(movements)}"><td colspan="4" class="empty">Aucun mouvement.</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </th:block>
   </main>
 </div>
 </body>

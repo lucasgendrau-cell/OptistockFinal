@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,12 +20,17 @@ import java.time.LocalDateTime;
  * productId/supplierId : references LOGIQUES vers stock-service (pas de FK
  * physique, base separee). productId verifie via Feign a la creation
  * (StockServiceClient).
+ * <p>
+ * Table "purchase_order" et non "order" : ORDER est un mot reserve SQL
+ * (ORDER BY). Sans @Table, Hibernate tente CREATE TABLE order (...) qui
+ * echoue sous PostgreSQL : toute la page Commandes tombait en erreur.
  */
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
+@Table(name = "purchase_order")
 public class Order {
 
     @Id

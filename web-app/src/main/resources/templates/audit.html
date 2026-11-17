@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Journal d’audit')}"></head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/sidebar :: sidebar('audit')}"></div>
+  <main id="main-content">
+    <header class="screen-head">
+      <div><h1>Journal d'audit</h1><p class="subtle">Actions sensibles enregistrées dans MongoDB (300 plus récentes) — lecture seule</p></div>
+    </header>
+    <form method="get" th:action="@{/admin/audit}" class="toolbar" role="search">
+      <label>Utilisateur<input type="search" name="username" th:value="${username}"/></label>
+      <label>Action
+        <select name="action">
+          <option value="">Toutes</option>
+          <option th:each="a : ${actions}" th:value="${a}" th:text="${a}" th:selected="${a == action}"></option>
+        </select>
+      </label>
+      <button type="submit" class="btn-secondary">Filtrer</button>
+    </form>
+    <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">Date</th><th scope="col">Utilisateur</th><th scope="col">Rôle</th><th scope="col">Action</th><th scope="col">Entité</th><th scope="col">Détails</th></tr></thead>
+      <tbody>
+        <tr th:each="l : ${logs}">
+          <td class="mono" th:text="${#temporals.format(l.timestamp(), 'dd/MM/yyyy HH:mm:ss', T(java.time.ZoneId).systemDefault())}">-</td>
+          <td th:text="${l.username()}">-</td>
+          <td th:text="${l.role()}">-</td>
+          <td><span class="badge badge-blue" th:text="${l.action()}">-</span></td>
+          <td class="mono" th:text="${l.entity()} + (${l.entityId() != null} ? ' #' + ${l.entityId()} : '')">-</td>
+          <td class="mono" th:text="${l.details() != null and !l.details().isEmpty()} ? ${l.details()} : ''">-</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(logs)}"><td colspan="6" class="empty">Aucun événement.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </main>
+</div>
+</body>
+</html>

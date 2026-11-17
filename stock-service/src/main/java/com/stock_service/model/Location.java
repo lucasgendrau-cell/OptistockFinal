@@ -1,5 +1,6 @@
 package com.stock_service.model;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -21,6 +22,7 @@ public class Location {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Le nom de l'emplacement est obligatoire")
     @Column(nullable = false)
     private String name;
 

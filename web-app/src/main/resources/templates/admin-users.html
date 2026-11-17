@@ -1,64 +1,66 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <title>OptiStock — Administration des comptes</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}"/>
-</head>
+<head th:replace="~{fragments/head :: head('Comptes utilisateurs')}"></head>
 <body>
 <div class="app-shell">
   <div th:replace="~{fragments/sidebar :: sidebar('admin-users')}"></div>
   <main id="main-content">
     <header class="screen-head">
-      <div><h1>Comptes utilisateurs</h1><p class="subtle">Création, rôles, activation — réservé aux administrateurs</p></div>
+      <div><h1>Comptes utilisateurs</h1><p class="subtle">Création, rôles, activation et suppression — réservé aux administrateurs</p></div>
     </header>
 
-    <div class="alert alert-success" th:if="${success}" th:text="${success}">OK</div>
-    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
-    <div class="panel">
-      <h2>Créer un compte</h2>
+    <section class="panel" aria-labelledby="new-user">
+      <h2 id="new-user">Créer un compte</h2>
       <form th:action="@{/admin/users}" method="post" class="form-grid">
-        <label>Identifiant<input type="text" name="username" required="required"/></label>
+        <label>Identifiant<input type="text" name="username" required="required" minlength="3" maxlength="50" autocomplete="off"/></label>
         <label>Email<input type="email" name="email" required="required"/></label>
-        <label>Mot de passe<input type="password" name="password" required="required" minlength="6"/></label>
+        <label>Mot de passe initial<input type="password" name="password" required="required" minlength="6" autocomplete="new-password"/></label>
         <label>Rôle
-          <select name="role" required="required">
+          <select name="role" required="required" data-role-select="new-supplier-field">
             <option value="EMPLOYE">Employé</option>
             <option value="MANAGER">Manager</option>
-            <option value="ADMIN">Admin</option>
+            <option value="ADMIN">Administrateur</option>
             <option value="FOURNISSEUR">Fournisseur</option>
           </select>
         </label>
-        <label>Id fournisseur (uniquement si rôle Fournisseur)
-          <input type="number" name="fournisseurRefId" min="1"/>
+        <label id="new-supplier-field" class="full">Fournisseur lié (obligatoire pour un compte Fournisseur)
+          <select name="fournisseurRefId">
+            <option value="">— choisir —</option>
+            <option th:each="s : ${suppliers}" th:value="${s.id()}" th:text="${s.name()}"></option>
+          </select>
         </label>
-        <button type="submit" class="btn-primary">Créer</button>
+        <button type="submit" class="btn-primary">Créer le compte</button>
       </form>
-    </div>
+    </section>
 
+    <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>Identifiant</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Action</th></tr></thead>
+      <thead><tr><th scope="col">Identifiant</th><th scope="col">Email</th><th scope="col">Rôle</th><th scope="col">Fournisseur lié</th><th scope="col">Statut</th><th scope="col">Actions</th></tr></thead>
       <tbody>
         <tr th:each="u : ${users}">
-          <td th:text="${u.username()}">-</td>
+          <td><strong th:text="${u.username()}">-</strong> <span class="badge badge-gray" th:if="${u.username() == currentUsername}">vous</span></td>
           <td th:text="${u.email()}">-</td>
           <td th:text="${u.role()}">-</td>
-          <td>
-            <span class="status-dot" th:classappend="${u.enabled()} ? 'dot-green' : 'dot-red'"></span>
-            <span th:text="${u.enabled()} ? 'Actif' : 'Désactivé'">-</span>
-          </td>
-          <td>
-            <form th:action="@{'/admin/users/' + ${u.id()} + '/toggle'}" method="post" style="display:inline;">
+          <td th:text="${u.fournisseurRefId() != null} ? (${supplierNames.get(u.fournisseurRefId()) != null} ? ${supplierNames.get(u.fournisseurRefId())} : '#' + ${u.fournisseurRefId()}) : ''">-</td>
+          <td><span class="badge" th:classappend="${u.enabled()} ? 'badge-green' : 'badge-red'" th:text="${u.enabled()} ? 'Actif' : 'Désactivé'">-</span></td>
+          <td><div class="actions">
+            <a class="btn-secondary btn-small" th:href="@{'/admin/users/' + ${u.id()} + '/edit'}">Modifier</a>
+            <form th:if="${u.username() != currentUsername}" th:action="@{'/admin/users/' + ${u.id()} + '/toggle'}" method="post">
               <input type="hidden" name="enabled" th:value="${u.enabled()}"/>
-              <button type="submit" class="btn-primary" style="padding:5px 10px;font-size:12px;"
-                      th:text="${u.enabled()} ? 'Désactiver' : 'Activer'">-</button>
+              <button type="submit" class="btn-secondary btn-small" th:text="${u.enabled()} ? 'Désactiver' : 'Activer'">-</button>
             </form>
-          </td>
+            <form th:if="${u.username() != currentUsername}" th:action="@{'/admin/users/' + ${u.id()} + '/delete'}" method="post"
+                  th:attr="data-confirm='Supprimer définitivement le compte ' + ${u.username()} + ' ?'">
+              <button type="submit" class="btn-danger">Supprimer</button>
+            </form>
+          </div></td>
         </tr>
-        <tr th:if="${#lists.isEmpty(users)}"><td colspan="5" class="subtle">Aucun utilisateur.</td></tr>
+        <tr th:if="${#lists.isEmpty(users)}"><td colspan="6" class="empty">Aucun utilisateur.</td></tr>
       </tbody>
     </table>
+    </div>
   </main>
 </div>
 </body>

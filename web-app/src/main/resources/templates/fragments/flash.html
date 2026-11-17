@@ -1,0 +1,5 @@
+<div th:fragment="flash" xmlns:th="http://www.thymeleaf.org">
+  <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}">OK</div>
+  <div class="alert alert-error" role="alert" th:if="${error}" th:text="${error}">Erreur</div>
+  <div class="alert alert-info" role="status" th:if="${info}" th:text="${info}">Info</div>
+</div>

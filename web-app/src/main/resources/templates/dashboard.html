@@ -1,43 +1,62 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <title>OptiStock — Tableau de bord</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}"/>
-</head>
+<head th:replace="~{fragments/head :: head('Tableau de bord')}"></head>
 <body>
 <div class="app-shell">
   <div th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></div>
   <main id="main-content">
     <header class="screen-head">
-      <div><h1>Tableau de bord</h1><p class="subtle">Vue d'ensemble du stock</p></div>
+      <div><h1>Tableau de bord</h1><p class="subtle">Bonjour <span th:text="${currentUsername}">user</span> — vue d'ensemble du stock</p></div>
     </header>
 
     <div class="stat-row">
       <div class="stat"><span class="stat-value" th:text="${productCount}">0</span><span class="stat-label">Produits référencés</span></div>
-      <div class="stat"><span class="stat-value" th:text="${movementCount}">0</span><span class="stat-label">Mouvements enregistrés</span></div>
+      <div class="stat stat-ok"><span class="stat-value" th:text="${totalUnits}">0</span><span class="stat-label">Unités en stock</span></div>
+      <div class="stat" th:classappend="${#lists.isEmpty(lowStock)} ? 'stat-ok' : 'stat-alert'">
+        <span class="stat-value" th:text="${#lists.size(lowStock)}">0</span><span class="stat-label">Produits sous le seuil</span></div>
+      <div class="stat"><span class="stat-value" th:text="${movementsToday}">0</span><span class="stat-label">Mouvements aujourd'hui</span></div>
+      <div class="stat stat-warn" th:if="${openOrders != null}">
+        <a href="/orders"><span class="stat-value" th:text="${openOrders}">0</span></a>
+        <span class="stat-label">Commandes en cours<th:block th:if="${lateOrders > 0}"> · <strong th:text="${lateOrders} + ' en retard'">0</strong></th:block></span></div>
+      <div class="stat"><a href="/messages"><span class="stat-value" th:text="${unreadMessages}">0</span></a><span class="stat-label">Messages non lus</span></div>
     </div>
 
-    <div class="panel">
-      <h2>Derniers mouvements</h2>
-      <table class="data-table">
-        <thead><tr><th>Date</th><th>Produit</th><th>Type</th><th>Quantité</th><th>Utilisateur</th></tr></thead>
-        <tbody>
-          <tr th:each="m : ${recentMovements}">
-            <td class="mono" th:text="${#temporals.format(m.movementDate(), 'dd/MM HH:mm')}">-</td>
-            <td th:text="${m.product() != null ? m.product().name() : '-'}">-</td>
-            <td th:switch="${m.type()}">
-              <span th:case="'IN'"><span class="status-dot dot-green"></span>Entrée</span>
-              <span th:case="'OUT'"><span class="status-dot dot-red"></span>Sortie</span>
-              <span th:case="'TRANSFER'"><span class="status-dot dot-blue"></span>Transfert</span>
-              <span th:case="*" th:text="${m.type()}">-</span>
-            </td>
-            <td class="mono" th:text="${m.quantity()}">-</td>
-            <td th:text="${m.username()}">-</td>
-          </tr>
-          <tr th:if="${#lists.isEmpty(recentMovements)}"><td colspan="5" class="subtle">Aucun mouvement pour l'instant.</td></tr>
-        </tbody>
-      </table>
+    <div class="grid-2">
+      <section class="panel" aria-labelledby="alerts-title">
+        <h2 id="alerts-title">Alertes de stock</h2>
+        <table class="data-table" th:unless="${#lists.isEmpty(lowStock)}">
+          <caption class="sr-only">Produits dont le stock total est inférieur au seuil minimum</caption>
+          <thead><tr><th scope="col">Produit</th><th scope="col" class="num">Stock</th><th scope="col" class="num">Seuil</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+          <tbody>
+            <tr th:each="l : ${lowStock}">
+              <td><span class="mono" th:text="${l.product().reference()}">-</span> <span th:text="${l.product().name()}">-</span></td>
+              <td class="num"><span class="badge" th:classappend="${l.quantity() == 0} ? 'badge-red' : 'badge-orange'" th:text="${l.quantity()}">0</span></td>
+              <td class="num mono" th:text="${l.product().minimumQuantity()}">0</td>
+              <td><a th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN'}" class="btn-secondary btn-small"
+                     th:href="@{/orders(productId=${l.product().id()})}">Commander</a></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="empty" th:if="${#lists.isEmpty(lowStock)}">Aucun produit sous son seuil minimum.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="mvt-title">
+        <h2 id="mvt-title">Derniers mouvements</h2>
+        <table class="data-table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Produit</th><th scope="col">Type</th><th scope="col" class="num">Qté</th><th scope="col">Par</th></tr></thead>
+          <tbody>
+            <tr th:each="m : ${recentMovements}">
+              <td class="mono" th:text="${#temporals.format(m.movementDate(), 'dd/MM HH:mm')}">-</td>
+              <td th:text="${m.product() != null ? m.product().reference() : '-'}">-</td>
+              <td th:replace="~{fragments/movement-type :: type(${m.type()})}">-</td>
+              <td class="num mono" th:text="${m.quantity()}">-</td>
+              <td th:text="${m.username()}">-</td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(recentMovements)}"><td colspan="5" class="empty">Aucun mouvement pour l'instant.</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:10px;"><a href="/movements">Voir tout l'historique</a></p>
+      </section>
     </div>
   </main>
 </div>

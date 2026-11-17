@@ -18,10 +18,12 @@ import static org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequ
  * doit correspondre a spring.application.name du service cible, tel
  * qu'enregistre aupres d'Eureka (en majuscules par convention).
  * <p>
- * Aucune verification de securite n'est faite ici pour l'instant : la
- * validation du JWT au niveau gateway sera ajoutee une fois auth-service
- * capable d'emettre de vrais tokens (phase suivante). Pour l'instant, la
- * securite reste geree au niveau de chaque microservice.
+ * Securite en profondeur : le gateway valide deja le JWT (GatewaySecurityConfig,
+ * sauf /api/auth/** ouvert pour le login) ET chaque microservice le revalide
+ * et applique ses propres regles de role (@PreAuthorize).
+ * <p>
+ * Tout nouveau controller de stock-service doit etre ajoute ici (oubli
+ * historique de /api/locations/** : page Stock/Referentiels en erreur).
  */
 @Configuration
 public class GatewayRoutesConfig {
@@ -41,6 +43,7 @@ public class GatewayRoutesConfig {
                         path("/api/products/**")
                                 .or(path("/api/categories/**"))
                                 .or(path("/api/suppliers/**"))
+                                .or(path("/api/locations/**"))
                                 .or(path("/api/stocks/**"))
                                 .or(path("/api/movements/**")),
                         http())

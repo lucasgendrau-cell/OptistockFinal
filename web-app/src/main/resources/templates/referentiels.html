@@ -1,70 +1,101 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <title>OptiStock — Référentiels</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}"/>
-</head>
+<head th:replace="~{fragments/head :: head('Référentiels')}"></head>
 <body>
 <div class="app-shell">
   <div th:replace="~{fragments/sidebar :: sidebar('referentiels')}"></div>
-  <main id="main-content">
+  <main id="main-content" th:with="canEdit=${currentRole == 'MANAGER' or currentRole == 'ADMIN'}">
     <header class="screen-head">
-      <div><h1>Référentiels</h1><p class="subtle">Catégories, fournisseurs, emplacements</p></div>
+      <div><h1>Référentiels</h1><p class="subtle">Catégories, fournisseurs et emplacements de stockage</p></div>
     </header>
 
-    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
-    <div class="panel" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN'}">
-      <h2>Nouvelle catégorie</h2>
-      <form th:action="@{/referentiels/categories}" method="post" class="form-grid">
-        <label>Nom<input type="text" name="name" required="required"/></label>
+    <section class="panel" aria-labelledby="cat-title">
+      <h2 id="cat-title">Catégories</h2>
+      <form th:if="${canEdit}" th:action="@{/referentiels/categories}" method="post" class="toolbar">
+        <label>Nouvelle catégorie<input type="text" name="name" required="required" maxlength="100"/></label>
         <button type="submit" class="btn-primary">Ajouter</button>
       </form>
-    </div>
-    <table class="data-table">
-      <thead><tr><th>Nom</th></tr></thead>
-      <tbody>
-        <tr th:each="c : ${categories}"><td th:text="${c.name()}">-</td></tr>
-        <tr th:if="${#lists.isEmpty(categories)}"><td class="subtle">Aucune catégorie.</td></tr>
-      </tbody>
-    </table>
+      <table class="data-table">
+        <thead><tr><th scope="col">N°</th><th scope="col">Nom</th><th scope="col" th:if="${canEdit}">Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${categories}">
+            <td class="mono" th:text="${c.id()}">-</td>
+            <td th:text="${c.name()}">-</td>
+            <td th:if="${canEdit}"><div class="actions">
+              <a class="btn-secondary btn-small" th:href="@{'/referentiels/categories/' + ${c.id()} + '/edit'}">Modifier</a>
+              <form th:action="@{'/referentiels/categories/' + ${c.id()} + '/delete'}" method="post"
+                    th:attr="data-confirm='Supprimer la catégorie ' + ${c.name()} + ' ?'">
+                <button type="submit" class="btn-danger">Supprimer</button></form>
+            </div></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(categories)}"><td colspan="3" class="empty">Aucune catégorie.</td></tr>
+        </tbody>
+      </table>
+    </section>
 
-    <div class="panel" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN'}" style="margin-top:24px;">
-      <h2>Nouveau fournisseur</h2>
-      <form th:action="@{/referentiels/suppliers}" method="post" class="form-grid">
-        <label>Nom<input type="text" name="name" required="required"/></label>
-        <label>Email<input type="email" name="email" required="required"/></label>
-        <label>Téléphone<input type="text" name="phone"/></label>
-        <label>Adresse<input type="text" name="address"/></label>
-        <button type="submit" class="btn-primary">Ajouter</button>
-      </form>
-    </div>
-    <table class="data-table">
-      <thead><tr><th>Nom</th><th>Email</th><th>Téléphone</th></tr></thead>
-      <tbody>
-        <tr th:each="s : ${suppliers}">
-          <td th:text="${s.name()}">-</td><td th:text="${s.email()}">-</td><td th:text="${s.phone()}">-</td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(suppliers)}"><td colspan="3" class="subtle">Aucun fournisseur.</td></tr>
-      </tbody>
-    </table>
+    <section class="panel" aria-labelledby="sup-title">
+      <h2 id="sup-title">Fournisseurs</h2>
+      <details th:if="${canEdit}">
+        <summary>Ajouter un fournisseur</summary>
+        <form th:action="@{/referentiels/suppliers}" method="post" class="form-grid" style="margin:12px 0;">
+          <label>Nom<input type="text" name="name" required="required"/></label>
+          <label>Email<input type="email" name="email" required="required"/></label>
+          <label>Téléphone<input type="tel" name="phone"/></label>
+          <label>Adresse<input type="text" name="address"/></label>
+          <button type="submit" class="btn-primary">Ajouter</button>
+        </form>
+      </details>
+      <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">N°</th><th scope="col">Nom</th><th scope="col">Email</th><th scope="col">Téléphone</th><th scope="col">Adresse</th><th scope="col">Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${suppliers}">
+            <td class="mono" th:text="${s.id()}">-</td>
+            <td th:text="${s.name()}">-</td>
+            <td th:text="${s.email()}">-</td>
+            <td th:text="${s.phone()}">-</td>
+            <td th:text="${s.address()}">-</td>
+            <td><div class="actions">
+              <a class="btn-secondary btn-small" th:href="@{'/portail/' + ${s.id()}}">Portail</a>
+              <a th:if="${canEdit}" class="btn-secondary btn-small" th:href="@{'/referentiels/suppliers/' + ${s.id()} + '/edit'}">Modifier</a>
+              <form th:if="${canEdit}" th:action="@{'/referentiels/suppliers/' + ${s.id()} + '/delete'}" method="post"
+                    th:attr="data-confirm='Supprimer le fournisseur ' + ${s.name()} + ' ?'">
+                <button type="submit" class="btn-danger">Supprimer</button></form>
+            </div></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(suppliers)}"><td colspan="6" class="empty">Aucun fournisseur.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
 
-    <div class="panel" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN'}" style="margin-top:24px;">
-      <h2>Nouvel emplacement</h2>
-      <form th:action="@{/referentiels/locations}" method="post" class="form-grid">
+    <section class="panel" aria-labelledby="loc-title">
+      <h2 id="loc-title">Emplacements</h2>
+      <form th:if="${canEdit}" th:action="@{/referentiels/locations}" method="post" class="toolbar">
         <label>Nom<input type="text" name="name" required="required"/></label>
         <label>Description<input type="text" name="description"/></label>
         <button type="submit" class="btn-primary">Ajouter</button>
       </form>
-    </div>
-    <table class="data-table">
-      <thead><tr><th>Nom</th><th>Description</th></tr></thead>
-      <tbody>
-        <tr th:each="l : ${locations}"><td th:text="${l.name()}">-</td><td th:text="${l.description()}">-</td></tr>
-        <tr th:if="${#lists.isEmpty(locations)}"><td colspan="2" class="subtle">Aucun emplacement.</td></tr>
-      </tbody>
-    </table>
+      <table class="data-table">
+        <thead><tr><th scope="col">N°</th><th scope="col">Nom</th><th scope="col">Description</th><th scope="col" th:if="${canEdit}">Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${locations}">
+            <td class="mono" th:text="${l.id()}">-</td>
+            <td th:text="${l.name()}">-</td>
+            <td th:text="${l.description()}">-</td>
+            <td th:if="${canEdit}"><div class="actions">
+              <a class="btn-secondary btn-small" th:href="@{'/referentiels/locations/' + ${l.id()} + '/edit'}">Modifier</a>
+              <form th:action="@{'/referentiels/locations/' + ${l.id()} + '/delete'}" method="post"
+                    th:attr="data-confirm='Supprimer l’emplacement ' + ${l.name()} + ' ?'">
+                <button type="submit" class="btn-danger">Supprimer</button></form>
+            </div></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(locations)}"><td colspan="4" class="empty">Aucun emplacement.</td></tr>
+        </tbody>
+      </table>
+    </section>
   </main>
 </div>
 </body>

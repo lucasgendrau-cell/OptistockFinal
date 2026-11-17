@@ -1,17 +1,14 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <title>OptiStock — Accès refusé</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}"/>
-</head>
+<head th:replace="~{fragments/head :: head(${title != null ? title : 'Erreur'})}"></head>
 <body>
-<div class="login-shell">
+<main class="login-shell" id="main-content">
   <div class="login-card">
-    <div class="wordmark-main">Opti<strong>Stock</strong></div>
-    <div class="alert alert-error" th:text="${message}">Accès refusé</div>
-    <a href="/dashboard" class="btn-primary">Retour au tableau de bord</a>
+    <p class="wordmark-main">Opti<strong>Stock</strong></p>
+    <h1 style="font-size:18px;margin:12px 0;" th:text="${title != null ? title : 'Une erreur est survenue'}">Erreur</h1>
+    <div class="alert alert-error" role="alert" th:text="${message}">Accès refusé</div>
+    <a href="/" class="btn-primary">Retour à l'accueil</a>
   </div>
-</div>
+</main>
 </body>
 </html>

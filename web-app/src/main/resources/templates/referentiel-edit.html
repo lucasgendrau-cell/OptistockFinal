@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Modifier')}"></head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/sidebar :: sidebar('referentiels')}"></div>
+  <main id="main-content">
+    <header class="screen-head">
+      <div><h1 th:switch="${type}">
+        <span th:case="'categories'">Modifier la catégorie</span>
+        <span th:case="'suppliers'">Modifier le fournisseur</span>
+        <span th:case="*">Modifier l'emplacement</span>
+      </h1></div>
+    </header>
+    <div class="panel">
+      <form th:action="@{'/referentiels/' + ${type} + '/' + ${item.id()}}" method="post" class="form-grid">
+        <label>Nom<input type="text" name="name" required="required" th:value="${item.name()}"/></label>
+        <th:block th:if="${type == 'suppliers'}">
+          <label>Email<input type="email" name="email" required="required" th:value="${item.email()}"/></label>
+          <label>Téléphone<input type="tel" name="phone" th:value="${item.phone()}"/></label>
+          <label>Adresse<input type="text" name="address" th:value="${item.address()}"/></label>
+        </th:block>
+        <label th:if="${type == 'locations'}">Description<input type="text" name="description" th:value="${item.description()}"/></label>
+        <div class="actions full">
+          <button type="submit" class="btn-primary">Enregistrer</button>
+          <a href="/referentiels" class="btn-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>
+</body>
+</html>

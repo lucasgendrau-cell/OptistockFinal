@@ -1,64 +1,111 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <title>OptiStock — Entrées / Sorties</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}"/>
-</head>
+<head th:replace="~{fragments/head :: head('Stock')}"></head>
 <body>
 <div class="app-shell">
   <div th:replace="~{fragments/sidebar :: sidebar('stock')}"></div>
-  <main id="main-content">
+  <main id="main-content" th:with="canManage=${currentRole == 'MANAGER' or currentRole == 'ADMIN'}">
     <header class="screen-head">
-      <div><h1>Entrées / Sorties de stock</h1><p class="subtle">Chaque opération génère un mouvement tracé</p></div>
+      <div><h1>Stock</h1><p class="subtle">État par emplacement et opérations — chaque opération génère un mouvement tracé</p></div>
     </header>
 
-    <div class="alert alert-success" th:if="${success}" th:text="${success}">OK</div>
-    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+    <div th:replace="~{fragments/flash :: flash}"></div>
 
-    <p class="subtle" th:if="${#lists.isEmpty(products) or #lists.isEmpty(locations)}">
-      Il faut au moins un produit et un emplacement — voir <a href="/products">Produits</a> et
-      <a href="/referentiels">Référentiels</a>.
+    <p class="alert alert-info" th:if="${#lists.isEmpty(products) or #lists.isEmpty(locations)}">
+      Il faut au moins un produit et un emplacement — voir <a href="/products">Produits</a> et <a href="/referentiels">Référentiels</a>.
     </p>
 
-    <div class="panel">
-      <h2>Entrée</h2>
-      <form th:action="@{/stock/entries}" method="post" class="form-grid">
-        <label>Produit
-          <select name="productId" required="required">
-            <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
-          </select>
-        </label>
-        <label>Emplacement
-          <select name="locationId" required="required">
-            <option th:each="l : ${locations}" th:value="${l.id()}" th:text="${l.name()}"></option>
-          </select>
-        </label>
-        <label>Quantité<input type="number" name="quantity" min="1" required="required"/></label>
-        <label>Motif<input type="text" name="reason"/></label>
-        <button type="submit" class="btn-primary">Valider l'entrée</button>
-      </form>
+    <div class="grid-2">
+      <section class="panel" aria-labelledby="in-title">
+        <h2 id="in-title">Entrée de stock</h2>
+        <form th:action="@{/stock/entries}" method="post" class="form-grid">
+          <label class="full">Produit
+            <select name="productId" required="required">
+              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+            </select></label>
+          <label>Emplacement
+            <select name="locationId" required="required">
+              <option th:each="l : ${locations}" th:value="${l.id()}" th:text="${l.name()}"></option>
+            </select></label>
+          <label>Quantité<input type="number" name="quantity" min="1" required="required"/></label>
+          <label class="full">Motif<input type="text" name="reason" placeholder="Réception commande, retour..."/></label>
+          <button type="submit" class="btn-primary">Valider l'entrée</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="out-title">
+        <h2 id="out-title">Sortie de stock</h2>
+        <form th:action="@{/stock/exits}" method="post" class="form-grid">
+          <label class="full">Produit
+            <select name="productId" required="required">
+              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+            </select></label>
+          <label>Emplacement
+            <select name="locationId" required="required">
+              <option th:each="l : ${locations}" th:value="${l.id()}" th:text="${l.name()}"></option>
+            </select></label>
+          <label>Quantité<input type="number" name="quantity" min="1" required="required"/></label>
+          <label class="full">Motif<input type="text" name="reason" placeholder="Consommation atelier, vente..."/></label>
+          <button type="submit" class="btn-primary">Valider la sortie</button>
+        </form>
+        <p class="subtle" style="margin-top:10px;">Une sortie supérieure au stock disponible est refusée.</p>
+      </section>
+
+      <section class="panel" th:if="${canManage}" aria-labelledby="tr-title">
+        <h2 id="tr-title">Transfert entre emplacements</h2>
+        <form th:action="@{/stock/transfers}" method="post" class="form-grid">
+          <label class="full">Produit
+            <select name="productId" required="required">
+              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+            </select></label>
+          <label>De
+            <select name="fromLocationId" required="required">
+              <option th:each="l : ${locations}" th:value="${l.id()}" th:text="${l.name()}"></option>
+            </select></label>
+          <label>Vers
+            <select name="toLocationId" required="required">
+              <option th:each="l, it : ${locations}" th:value="${l.id()}" th:text="${l.name()}" th:selected="${it.index == 1}"></option>
+            </select></label>
+          <label>Quantité<input type="number" name="quantity" min="1" required="required"/></label>
+          <button type="submit" class="btn-primary">Transférer</button>
+        </form>
+      </section>
+
+      <section class="panel" th:if="${canManage}" aria-labelledby="adj-title">
+        <h2 id="adj-title">Inventaire (correction)</h2>
+        <form th:action="@{/stock/adjustments}" method="post" class="form-grid">
+          <label class="full">Produit
+            <select name="productId" required="required">
+              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+            </select></label>
+          <label>Emplacement
+            <select name="locationId" required="required">
+              <option th:each="l : ${locations}" th:value="${l.id()}" th:text="${l.name()}"></option>
+            </select></label>
+          <label>Quantité comptée<input type="number" name="newQuantity" min="0" required="required"/></label>
+          <label class="full">Motif<input type="text" name="reason" placeholder="Inventaire annuel, casse..."/></label>
+          <button type="submit" class="btn-primary">Enregistrer l'inventaire</button>
+        </form>
+      </section>
     </div>
 
-    <div class="panel">
-      <h2>Sortie</h2>
-      <form th:action="@{/stock/exits}" method="post" class="form-grid">
-        <label>Produit
-          <select name="productId" required="required">
-            <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
-          </select>
-        </label>
-        <label>Emplacement
-          <select name="locationId" required="required">
-            <option th:each="l : ${locations}" th:value="${l.id()}" th:text="${l.name()}"></option>
-          </select>
-        </label>
-        <label>Quantité<input type="number" name="quantity" min="1" required="required"/></label>
-        <label>Motif<input type="text" name="reason"/></label>
-        <button type="submit" class="btn-primary">Valider la sortie</button>
-      </form>
-      <p class="subtle" style="margin-top:10px;">Une sortie supérieure au stock disponible est refusée par stock-service (HTTP 400).</p>
-    </div>
+    <section class="panel" aria-labelledby="state-title">
+      <h2 id="state-title">État du stock par emplacement</h2>
+      <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th scope="col">Référence</th><th scope="col">Produit</th><th scope="col">Emplacement</th><th scope="col" class="num">Quantité</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${stocks}">
+            <td class="mono" th:text="${s.product().reference()}">-</td>
+            <td th:text="${s.product().name()}">-</td>
+            <td th:text="${s.location().name()}">-</td>
+            <td class="num"><span class="badge" th:classappend="${s.quantity() == 0} ? 'badge-red' : 'badge-gray'" th:text="${s.quantity()}">0</span></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(stocks)}"><td colspan="4" class="empty">Aucun stock enregistré : faites une première entrée.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
   </main>
 </div>
 </body>

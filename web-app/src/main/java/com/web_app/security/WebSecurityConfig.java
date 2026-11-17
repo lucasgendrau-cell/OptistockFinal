@@ -45,7 +45,7 @@ public class WebSecurityConfig {
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/css/**", "/js/**", "/actuator/health/**").permitAll()
+                        .requestMatchers("/login", "/css/**", "/js/**", "/favicon.ico", "/actuator/health/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(cookieJwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(
@@ -53,7 +53,7 @@ public class WebSecurityConfig {
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .deleteCookies(CookieJwtAuthenticationFilter.COOKIE_NAME)
-                        .logoutSuccessUrl("/login"));
+                        .logoutSuccessUrl("/login?logout"));
         return http.build();
     }
 }

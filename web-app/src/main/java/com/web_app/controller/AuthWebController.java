@@ -23,7 +23,14 @@ public class AuthWebController {
     }
 
     @GetMapping("/login")
-    public String loginForm() {
+    public String loginForm(@RequestParam(required = false) String expired,
+                            @RequestParam(required = false) String logout,
+                            Model model) {
+        if (expired != null) {
+            model.addAttribute("info", "Votre session a expiré, merci de vous reconnecter.");
+        } else if (logout != null) {
+            model.addAttribute("info", "Vous êtes déconnecté.");
+        }
         return "login";
     }
 
@@ -43,7 +50,7 @@ public class AuthWebController {
             response.addCookie(cookie);
 
             if ("FOURNISSEUR".equals(loginResponse.role())) {
-                return "redirect:/orders";
+                return "redirect:/portail";
             }
             return "redirect:/dashboard";
         } catch (FeignException.Unauthorized ex) {

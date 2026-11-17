@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Modifier une commande')}"></head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/sidebar :: sidebar('orders')}"></div>
+  <main id="main-content">
+    <header class="screen-head">
+      <div><h1>Modifier la commande n°<span th:text="${order.id()}">1</span></h1>
+        <p class="subtle" th:text="${productLabel}">Produit</p></div>
+    </header>
+    <div class="panel">
+      <form th:action="@{'/orders/' + ${order.id()}}" method="post" class="form-grid">
+        <label>Quantité<input type="number" name="quantity" min="1" required="required" th:value="${order.quantity()}"/></label>
+        <label>Livraison prévue<input type="date" name="expectedDeliveryDate" th:value="${order.expectedDeliveryDate()}"/></label>
+        <div class="actions full">
+          <button type="submit" class="btn-primary">Enregistrer</button>
+          <a href="/orders" class="btn-secondary">Annuler</a>
+        </div>
+      </form>
+      <p class="subtle" style="margin-top:10px;">Seule une commande au statut « Commandée » peut être modifiée.</p>
+    </div>
+  </main>
+</div>
+</body>
+</html>

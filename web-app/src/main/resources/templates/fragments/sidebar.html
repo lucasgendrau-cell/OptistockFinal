@@ -1,32 +1,39 @@
 <div th:fragment="sidebar(active)" xmlns:th="http://www.thymeleaf.org">
   <a href="#main-content" class="skip-link">Aller au contenu principal</a>
-  <aside class="sidebar" th:classappend="'role-' + ${currentRole}">
+  <aside class="sidebar" th:classappend="'role-' + ${currentRole}" aria-label="Navigation principale">
     <div class="brand">Opti<strong>Stock</strong></div>
-    <nav>
-      <a href="/dashboard" class="nav-link" th:if="${currentRole != 'FOURNISSEUR'}"
-         th:classappend="${active == 'dashboard'} ? 'active' : ''">Tableau de bord</a>
-      <a href="/products" class="nav-link" th:if="${currentRole != 'FOURNISSEUR'}"
-         th:classappend="${active == 'products'} ? 'active' : ''">Produits</a>
-      <a href="/stock" class="nav-link" th:if="${currentRole != 'FOURNISSEUR'}"
-         th:classappend="${active == 'stock'} ? 'active' : ''">Entrées / Sorties</a>
-      <a href="/movements" class="nav-link" th:if="${currentRole != 'FOURNISSEUR'}"
-         th:classappend="${active == 'movements'} ? 'active' : ''">Mouvements</a>
-      <a href="/referentiels" class="nav-link" th:if="${currentRole != 'FOURNISSEUR'}"
-         th:classappend="${active == 'referentiels'} ? 'active' : ''">Référentiels</a>
-      <a href="/orders" class="nav-link" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN' or currentRole == 'FOURNISSEUR'}"
-         th:classappend="${active == 'orders'} ? 'active' : ''">Commandes</a>
-      <a href="/portail" class="nav-link" th:if="${currentRole == 'FOURNISSEUR'}"
-         th:classappend="${active == 'portail'} ? 'active' : ''">Mon portail</a>
+    <nav th:with="internal=${currentRole == 'EMPLOYE' or currentRole == 'MANAGER' or currentRole == 'ADMIN'},
+                  manager=${currentRole == 'MANAGER' or currentRole == 'ADMIN'}">
+      <a href="/dashboard" class="nav-link" th:if="${internal}"
+         th:classappend="${active == 'dashboard'} ? 'active'" th:attr="aria-current=${active == 'dashboard'} ? 'page'">Tableau de bord</a>
+      <a href="/products" class="nav-link" th:if="${internal}"
+         th:classappend="${active == 'products'} ? 'active'" th:attr="aria-current=${active == 'products'} ? 'page'">Produits</a>
+      <a href="/stock" class="nav-link" th:if="${internal}"
+         th:classappend="${active == 'stock'} ? 'active'" th:attr="aria-current=${active == 'stock'} ? 'page'">Stock</a>
+      <a href="/movements" class="nav-link" th:if="${internal}"
+         th:classappend="${active == 'movements'} ? 'active'" th:attr="aria-current=${active == 'movements'} ? 'page'">Mouvements</a>
+      <a href="/referentiels" class="nav-link" th:if="${internal}"
+         th:classappend="${active == 'referentiels'} ? 'active'" th:attr="aria-current=${active == 'referentiels'} ? 'page'">Référentiels</a>
+      <a href="/orders" class="nav-link" th:if="${manager or currentRole == 'FOURNISSEUR'}"
+         th:classappend="${active == 'orders'} ? 'active'" th:attr="aria-current=${active == 'orders'} ? 'page'">Commandes</a>
+      <a href="/portail" class="nav-link"
+         th:classappend="${active == 'portail'} ? 'active'" th:attr="aria-current=${active == 'portail'} ? 'page'"
+         th:text="${currentRole == 'FOURNISSEUR'} ? 'Mon portail' : 'Portail fournisseurs'">Portail</a>
       <a href="/messages" class="nav-link"
-         th:classappend="${active == 'messages'} ? 'active' : ''">Messagerie</a>
-      <a href="/admin/users" class="nav-link" th:if="${currentRole == 'ADMIN'}"
-         th:classappend="${active == 'admin-users'} ? 'active' : ''">Administration</a>
+         th:classappend="${active == 'messages'} ? 'active'" th:attr="aria-current=${active == 'messages'} ? 'page'">Messagerie</a>
+      <th:block th:if="${currentRole == 'ADMIN'}">
+        <span class="nav-section">Administration</span>
+        <a href="/admin/users" class="nav-link"
+           th:classappend="${active == 'admin-users'} ? 'active'" th:attr="aria-current=${active == 'admin-users'} ? 'page'">Comptes</a>
+        <a href="/admin/audit" class="nav-link"
+           th:classappend="${active == 'audit'} ? 'active'" th:attr="aria-current=${active == 'audit'} ? 'page'">Journal d'audit</a>
+      </th:block>
     </nav>
     <div class="sidebar-foot">
-      <div class="user-pill"><span class="role-dot"></span><span th:text="${currentUsername}">user</span></div>
-      <p class="subtle" th:text="${currentRole}">ROLE</p>
-      <form th:action="@{/logout}" method="post" style="margin-top:8px;">
-        <button type="submit" style="background:none;border:none;color:#64748B;font-size:12px;cursor:pointer;padding:0;">Déconnexion</button>
+      <div class="user-pill"><span class="role-dot" aria-hidden="true"></span><span th:text="${currentUsername}">user</span></div>
+      <p class="sidebar-role" th:text="${currentRole}">ROLE</p>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit" class="link-button">Déconnexion</button>
       </form>
     </div>
   </aside>

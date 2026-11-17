@@ -1,5 +1,6 @@
 package com.web_app.client;
 
+import com.web_app.client.dto.ContactView;
 import com.web_app.client.dto.ConversationView;
 import com.web_app.client.dto.MessageView;
 import com.web_app.client.dto.SendMessageRequest;
@@ -22,4 +23,8 @@ public interface MessagingClient {
 
     @GetMapping("/conversations/{id}")
     List<MessageView> getMessages(@PathVariable("id") Long id);
+
+    /** Destinataires autorises pour l'utilisateur connecte (matrice appliquee par messaging-service). */
+    @GetMapping("/contacts")
+    List<ContactView> getContacts();
 }

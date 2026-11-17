@@ -2,6 +2,7 @@ package com.messaging_service.service;
 
 import com.messaging_service.client.AuthServiceClient;
 import com.messaging_service.client.dto.UserSummary;
+import com.messaging_service.dto.ConversationSummary;
 import com.messaging_service.dto.SendMessageRequest;
 import com.messaging_service.exception.ForbiddenContactException;
 import com.messaging_service.exception.ResourceNotFoundException;
@@ -11,8 +12,10 @@ import com.messaging_service.model.Role;
 import com.messaging_service.repository.ConversationRepository;
 import com.messaging_service.repository.MessageRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -83,6 +86,39 @@ public class MessagingService {
         return conversationRepository.findByUser1UsernameOrUser2Username(username, username);
     }
 
+    /** Conversations de l'utilisateur, la plus recente en premier, avec compteur de non-lus. */
+    @Transactional(readOnly = true)
+    public List<ConversationSummary> getConversationSummariesFor(String username) {
+        return getConversationsFor(username).stream()
+                .map(conversation -> {
+                    String other = conversation.getUser1Username().equals(username)
+                            ? conversation.getUser2Username() : conversation.getUser1Username();
+                    long unread = messageRepository.countByConversationIdAndReadFalseAndSenderUsernameNot(
+                            conversation.getId(), username);
+                    LocalDateTime last = messageRepository.findFirstByConversationIdOrderBySentAtDesc(conversation.getId())
+                            .map(Message::getSentAt)
+                            .orElse(conversation.getCreatedAt());
+                    return new ConversationSummary(conversation.getId(), conversation.getUser1Username(),
+                            conversation.getUser2Username(), conversation.getCreatedAt(), other, unread, last);
+                })
+                .sorted(Comparator.comparing(ConversationSummary::lastMessageAt,
+                        Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+    }
+
+    /**
+     * Contacts que l'utilisateur a le droit de joindre selon la matrice
+     * ALLOWED_CONTACTS (filtrage cote serveur : le front n'a pas a connaitre
+     * les regles). Exclut l'utilisateur lui-meme.
+     */
+    public List<UserSummary> getAllowedContacts(String username, Role role) {
+        Set<Role> allowed = ALLOWED_CONTACTS.getOrDefault(role, Set.of());
+        return authServiceClient.getDirectory().stream()
+                .filter(user -> !user.username().equals(username))
+                .filter(user -> allowed.contains(Role.valueOf(user.role())))
+                .toList();
+    }
+
     public List<Message> getMessages(Long conversationId, String requestingUsername) {
         Conversation conversation = conversationRepository.findById(conversationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Conversation introuvable : " + conversationId));
@@ -93,7 +129,16 @@ public class MessagingService {
             throw new ForbiddenContactException("Vous ne participez pas a cette conversation");
         }
 
-        return messageRepository.findByConversationIdOrderBySentAtAsc(conversationId);
+        List<Message> messages = messageRepository.findByConversationIdOrderBySentAtAsc(conversationId);
+        // Ouvrir une conversation marque comme lus les messages recus.
+        List<Message> unread = messages.stream()
+                .filter(m -> !m.isRead() && !m.getSenderUsername().equals(requestingUsername))
+                .toList();
+        if (!unread.isEmpty()) {
+            unread.forEach(m -> m.setRead(true));
+            messageRepository.saveAll(unread);
+        }
+        return messages;
     }
 
     private boolean isContactAllowed(Role a, Role b) {

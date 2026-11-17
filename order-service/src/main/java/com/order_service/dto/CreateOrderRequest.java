@@ -8,7 +8,8 @@ import java.time.LocalDate;
 
 public record CreateOrderRequest(
         @NotNull(message = "productId est obligatoire") Long productId,
-        @NotNull(message = "supplierId est obligatoire") Long supplierId,
+        // Optionnel : si absent, le fournisseur est deduit du produit (stock-service).
+        Long supplierId,
         @NotNull @Positive(message = "quantity doit etre positif") Integer quantity,
         @FutureOrPresent(message = "expectedDeliveryDate ne peut pas etre dans le passe")
         LocalDate expectedDeliveryDate

@@ -1,37 +1,47 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <meta charset="UTF-8"/>
-  <title>OptiStock — Mouvements</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}"/>
-</head>
+<head th:replace="~{fragments/head :: head('Mouvements')}"></head>
 <body>
 <div class="app-shell">
   <div th:replace="~{fragments/sidebar :: sidebar('movements')}"></div>
   <main id="main-content">
     <header class="screen-head">
-      <div><h1>Mouvements</h1><p class="subtle">Traçabilité complète des opérations de stock</p></div>
+      <div><h1>Mouvements</h1><p class="subtle">Historique complet et non modifiable des opérations de stock</p></div>
     </header>
 
+    <form method="get" th:action="@{/movements}" class="toolbar" role="search">
+      <label>Produit<input type="search" name="q" th:value="${q}" placeholder="Référence ou nom"/></label>
+      <label>Type
+        <select name="type">
+          <option value="">Tous</option>
+          <option value="IN" th:selected="${type == 'IN'}">Entrée</option>
+          <option value="OUT" th:selected="${type == 'OUT'}">Sortie</option>
+          <option value="TRANSFER" th:selected="${type == 'TRANSFER'}">Transfert</option>
+          <option value="ADJUSTMENT" th:selected="${type == 'ADJUSTMENT'}">Inventaire</option>
+        </select>
+      </label>
+      <button type="submit" class="btn-secondary">Filtrer</button>
+      <a href="/movements" class="btn-secondary" th:if="${q != null or type != null}">Réinitialiser</a>
+    </form>
+    <p class="subtle" th:text="${#lists.size(movements)} + ' mouvement(s)'">0</p>
+
+    <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>Date</th><th>Produit</th><th>Type</th><th>Quantité</th><th>Motif</th><th>Utilisateur</th></tr></thead>
+      <thead><tr><th scope="col">Date</th><th scope="col">Produit</th><th scope="col">Type</th><th scope="col" class="num">Quantité</th><th scope="col">Motif</th><th scope="col">Utilisateur</th></tr></thead>
       <tbody>
         <tr th:each="m : ${movements}">
           <td class="mono" th:text="${#temporals.format(m.movementDate(), 'dd/MM/yyyy HH:mm')}">-</td>
-          <td th:text="${m.product() != null ? m.product().name() : '-'}">-</td>
-          <td th:switch="${m.type()}">
-            <span th:case="'IN'"><span class="status-dot dot-green"></span>Entrée</span>
-            <span th:case="'OUT'"><span class="status-dot dot-red"></span>Sortie</span>
-            <span th:case="'TRANSFER'"><span class="status-dot dot-blue"></span>Transfert</span>
-            <span th:case="*" th:text="${m.type()}">-</span>
-          </td>
-          <td class="mono" th:text="${m.quantity()}">-</td>
+          <td><span class="mono" th:text="${m.product() != null ? m.product().reference() : '-'}">-</span>
+              <span th:text="${m.product() != null ? m.product().name() : ''}"></span></td>
+          <td th:replace="~{fragments/movement-type :: type(${m.type()})}">-</td>
+          <td class="num mono" th:text="${m.quantity()}">-</td>
           <td th:text="${m.reason()}">-</td>
           <td th:text="${m.username()}">-</td>
         </tr>
-        <tr th:if="${#lists.isEmpty(movements)}"><td colspan="6" class="subtle">Aucun mouvement pour l'instant.</td></tr>
+        <tr th:if="${#lists.isEmpty(movements)}"><td colspan="6" class="empty">Aucun mouvement.</td></tr>
       </tbody>
     </table>
+    </div>
   </main>
 </div>
 </body>

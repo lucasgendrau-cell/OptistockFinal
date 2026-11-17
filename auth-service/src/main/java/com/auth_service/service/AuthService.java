@@ -51,6 +51,14 @@ public class AuthService {
         return new LoginResponse(token, user.getUsername(), user.getRole().name());
     }
 
+    public java.util.List<UserSummary> getDirectory() {
+        return userRepository.findAll().stream()
+                .filter(User::isEnabled)
+                .map(user -> new UserSummary(user.getUsername(), user.getRole().name()))
+                .sorted(java.util.Comparator.comparing(UserSummary::username))
+                .toList();
+    }
+
     public UserSummary getUserSummary(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UserNotFoundException("Utilisateur introuvable : " + username));

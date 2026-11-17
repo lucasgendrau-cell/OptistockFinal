@@ -10,4 +10,6 @@ public interface MovementRepository extends JpaRepository<Movement, Long> {
     List<Movement> findByProductIdOrderByMovementDateDesc(Long productId);
 
     List<Movement> findByProduct_Supplier_IdOrderByMovementDateDesc(Long supplierId);
+
+    List<Movement> findAllByOrderByMovementDateDesc();
 }

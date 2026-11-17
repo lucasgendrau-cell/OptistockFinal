@@ -1,0 +1,7 @@
+<td th:fragment="type(t)" xmlns:th="http://www.thymeleaf.org" th:switch="${t}">
+  <span th:case="'IN'"><span class="status-dot dot-green" aria-hidden="true"></span>Entrée</span>
+  <span th:case="'OUT'"><span class="status-dot dot-red" aria-hidden="true"></span>Sortie</span>
+  <span th:case="'TRANSFER'"><span class="status-dot dot-blue" aria-hidden="true"></span>Transfert</span>
+  <span th:case="'ADJUSTMENT'"><span class="status-dot dot-orange" aria-hidden="true"></span>Inventaire</span>
+  <span th:case="*" th:text="${t}">-</span>
+</td>
