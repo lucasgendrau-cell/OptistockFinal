@@ -121,6 +121,13 @@ l'exécution du 17/11/2026.
 | 7 | fournisseur | jeton FOURNISSEUR | 403 (rôle non autorisé) | 403 ; stock final inchangé (160) | ✔ |
 | 8 | employe (interface) | formulaire « Sortie » quantité 500 sur JT-12 (stock 150) | message d'erreur rouge, pas de mouvement | « Stock insuffisant pour JT-12… » affiché | ✔ |
 
+Test de **concurrence** (même jour) : 20 sorties d'une unité envoyées
+simultanément sur la ligne « EC-M8 / Entrepôt A » (stock 12).
+
+| Attendu | Obtenu | Statut |
+|---|---|---|
+| Aucune mise à jour perdue : stock final = 12 − nombre de sorties acceptées ; un mouvement par sortie acceptée ; les autres refusées proprement | 9 réponses 201, 11 réponses 409 ; stock final **3** (= 12 − 9) ; **9** mouvements enregistrés | ✔ |
+
 Jeu d'essai complémentaire — **cycle de vie d'une commande** :
 
 | N° | Action | Attendu | Obtenu | Statut |
@@ -167,3 +174,4 @@ avant livraison (détails au chapitre 14).
 | E2E | Page d'audit en erreur 500 (apostrophe dans une expression Thymeleaf) | Apostrophe typographique |
 | E2E | 503 au démarrage (cache de découverte de 35 s) | Cache réduit à 5 s, erreur 503 explicite |
 | Vérification MongoDB | Audit écrit dans la base `test` | Propriété Boot 4 `spring.mongodb.uri` |
+| Revue « et si deux utilisateurs… » | Mise à jour perdue possible sur sorties simultanées | Verrouillage optimiste `@Version`, 409 explicite, test de charge concurrente |

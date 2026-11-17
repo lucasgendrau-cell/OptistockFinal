@@ -105,7 +105,7 @@ conversation (sinon 403), même en devinant son identifiant.
 | **A01 Contrôle d'accès défaillant** | IDOR fournisseur, élévation de rôle | `@PreAuthorize` partout, `SupplierAccessGuard`/`OrderAccessGuard`, participants de conversation, identité tirée du JWT, interdiction de supprimer/désactiver son propre compte, tests dédiés |
 | **A02 Défaillances cryptographiques** | Mots de passe, jetons | BCrypt (sel intégré, coût 10) ; JWT HS256 clé 256 bits ; secret externalisé ; HTTPS prévu en production (cookie `Secure`) |
 | **A03 Injection** | SQL, HTML | Spring Data / JPA : requêtes paramétrées ; Thymeleaf échappe les sorties ; validation Bean Validation des entrées |
-| **A04 Conception non sécurisée** | Règles métier contournables | Règles côté serveur (stock non négatif, machine à états, matrice de contacts) ; le front ne fait qu'afficher |
+| **A04 Conception non sécurisée** | Règles métier contournables, accès concurrents | Règles côté serveur (stock non négatif, machine à états, matrice de contacts) ; verrouillage optimiste du stock ; le front ne fait qu'afficher |
 | **A05 Mauvaise configuration** | Endpoints techniques, erreurs bavardes | Tout fermé par défaut, actuator limité à `health`/`info`, erreurs JSON sans trace de pile, services métier non exposés en Docker |
 | **A06 Composants vulnérables** | Dépendances Maven | Versions récentes gérées par les BOM Spring ; analyse SonarCloud et Dependabot prévues dans la CI |
 | **A07 Identification et authentification** | Force brute, énumération | Message d'erreur unique, comptes désactivables, expiration du jeton ; limitation du nombre d'essais identifiée comme évolution |

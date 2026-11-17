@@ -57,6 +57,13 @@ Points de conception :
   quelqu'un d'autre ;
 - `@Transactional` garantit l'atomicité : si l'écriture du mouvement échoue,
   la modification de quantité est annulée ;
+- **accès concurrents** : deux employés qui sortent le même produit au même
+  instant liraient la même quantité et la seconde écriture écraserait la
+  première (*mise à jour perdue*). La ligne `Stock` porte donc une colonne
+  `@Version` (**verrouillage optimiste**) : Hibernate ajoute
+  `WHERE version = ?` à la mise à jour ; si la ligne a changé entre-temps,
+  la transaction échoue, rien n'est écrit, et l'utilisateur reçoit un 409
+  « Le stock vient d'être modifié par un autre utilisateur : réessayez » ;
 - l'**inventaire** (`recordAdjustment`) remplace la quantité et trace l'écart
   (`Inventaire Entrepôt A : 120 -> 100 (comptage)`), au lieu de modifier un
   mouvement existant — l'historique reste intègre.

@@ -1,6 +1,7 @@
 package com.stock_service.exception;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -60,6 +61,12 @@ public class GlobalExceptionHandler {
                 ? "Suppression impossible : cet element est encore utilise (produits, stocks ou mouvements associes)"
                 : "Cette valeur existe deja (reference, nom ou email en double)";
         return body(HttpStatus.CONFLICT, message);
+    }
+
+    /** Deux modifications simultanees de la meme ligne de stock (verrouillage optimiste). */
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, Object>> handleConcurrentUpdate(ObjectOptimisticLockingFailureException ex) {
+        return body(HttpStatus.CONFLICT, "Le stock vient d'etre modifie par un autre utilisateur : reessayez");
     }
 
     private ResponseEntity<Map<String, Object>> body(HttpStatus status, String message) {

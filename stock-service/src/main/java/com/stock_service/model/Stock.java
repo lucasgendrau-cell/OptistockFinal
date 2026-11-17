@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -40,4 +41,20 @@ public class Stock {
     @ManyToOne
     @JoinColumn(name = "location_id", nullable = false)
     private Location location;
+
+    /**
+     * Verrouillage optimiste : si deux operations modifient la meme ligne de
+     * stock en meme temps, la seconde echoue (409, "reessayez") au lieu
+     * d'ecraser silencieusement la premiere (mise a jour perdue).
+     */
+    @Version
+    @Column(nullable = false, columnDefinition = "bigint default 0")
+    private Long version = 0L;
+
+    public Stock(Long id, Integer quantity, Product product, Location location) {
+        this.id = id;
+        this.quantity = quantity;
+        this.product = product;
+        this.location = location;
+    }
 }
