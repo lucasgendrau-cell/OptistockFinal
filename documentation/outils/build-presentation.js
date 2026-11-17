@@ -104,13 +104,15 @@ s.addText('Règles de gestion clés : stock jamais négatif · mouvements non mo
 // ---------------- Section 2
 section(2, 'Conception', 'Du wireframe à l\'architecture et aux données', `Deuxième partie : comment j'ai conçu la solution.`);
 
-s = slide('CONTENU', 'Du wireframe à l\'écran final', `Trois niveaux de fidélité : wireframe (structure, validé avec le futur utilisateur), maquette (charte), prototype cliquable.
+s = slide('CONTENU', 'Du wireframe à l\'écran final', `Trois niveaux de fidélité, tous dans documentation/maquettage : 8 wireframes annotés (structure), planche de charte + 4 maquettes annotées, prototype HTML cliquable par rôle (ouvrir prototype/index.html pendant l'oral si le jury veut le voir).
 Charte : bleu nuit pour la structure, bleu pour l'action, vert/orange/rouge pour les états — toujours doublés d'un texte (RGAA 3.1).
 Accessibilité : contrastes calculés ≥ 4,5:1, lien d'évitement, focus visible, libellés, rôles ARIA pour les messages.`);
-s.addImage(fit(img('diagrammes/06-maquettage-1.png'), 0.6, 1.4, 5.6, 4.6));
-s.addText('Wireframe', { x: 0.6, y: 6.1, w: 5.6, h: 0.4, fontSize: 12, color: C.accent5, align: 'center', isTextBox: true });
-s.addImage(fit(img('captures/admin-dashboard.png'), 6.6, 1.4, 6.1, 4.6));
-s.addText('Écran réalisé (Thymeleaf)', { x: 6.6, y: 6.1, w: 6.1, h: 0.4, fontSize: 12, color: C.accent5, align: 'center', isTextBox: true });
+s.addImage(fit(img('maquettage/png/wf-02-tableau-de-bord.png'), 0.6, 1.4, 3.9, 4.6));
+s.addText('1. Wireframe', { x: 0.6, y: 6.1, w: 3.9, h: 0.4, fontSize: 12, color: C.accent5, align: 'center', isTextBox: true });
+s.addImage(fit(img('maquettage/png/mq-01-charte.png'), 4.7, 1.4, 3.9, 4.6));
+s.addText('2. Maquette : charte et composants', { x: 4.7, y: 6.1, w: 3.9, h: 0.4, fontSize: 12, color: C.accent5, align: 'center', isTextBox: true });
+s.addImage(fit(img('maquettage/png/proto-manager-dashboard.png'), 8.8, 1.4, 3.9, 4.6));
+s.addText('3. Prototype cliquable', { x: 8.8, y: 6.1, w: 3.9, h: 0.4, fontSize: 12, color: C.accent5, align: 'center', isTextBox: true });
 
 s = slide('CONTENU', 'Architecture : 9 microservices', `Parcours d'une requête : le navigateur parle à la web-app (cookie HttpOnly), la web-app appelle le gateway via Feign avec le JWT, le gateway valide le jeton et route vers le service par son nom logique Eureka.
 Chaque service a SA base (database per service).

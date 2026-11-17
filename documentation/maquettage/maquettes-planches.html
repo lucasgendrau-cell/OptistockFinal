@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>OptiStock — Maquettes</title>
+<link rel="stylesheet" href="prototype/app.css">
+<style>
+body{background:#E2E8F0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.board{width:1200px;margin:24px auto;background:#fff;padding:32px 36px;box-sizing:border-box}
+.board h1{font-size:26px;margin-bottom:4px}.board h3{font-size:14px;color:#334155;margin:22px 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.swatches{display:flex;gap:14px}.sw{width:150px}.sw .c{height:80px;border-radius:6px;border:1px solid #E2E8F0}.sw p{margin:6px 0 0;font-size:12px}.sw code{font-size:12px;color:#64748B}
+.typo{display:flex;gap:40px;align-items:flex-end}.comp{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mock{position:relative;width:1200px;margin:24px auto;background:#fff;padding:20px;box-sizing:border-box}
+.mock img{width:100%;border:1px solid #CBD5E1;display:block}.mock h2{font-size:18px;margin:0 0 12px;color:#0F172A}
+.co{position:absolute;width:30px;height:30px;border-radius:50%;background:#F59E0B;color:#0F172A;font:bold 15px system-ui;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff}
+.legend{margin:14px 0 0;padding-left:0;list-style:none;columns:2;font-size:13px;color:#1E293B}.legend li{margin:4px 0}.legend b{display:inline-block;width:22px;height:22px;border-radius:50%;background:#F59E0B;text-align:center;line-height:22px;margin-right:6px;font-size:12px}
+</style></head><body>
+<section class="board" id="mq-01-charte">
+  <h1>Opti<span style="color:#2563EB">Stock</span> — charte graphique</h1><p class="subtle">Planche de maquettage haute fidélité · appliquée ensuite telle quelle dans <code>app.css</code></p>
+  <h3>Couleurs</h3>
+  <div class="swatches">
+    <div class="sw"><div class="c" style="background:#0F172A"></div><p><b>Bleu nuit</b> — structure</p><code>#0F172A</code></div>
+    <div class="sw"><div class="c" style="background:#2563EB"></div><p><b>Bleu</b> — actions, liens</p><code>#2563EB</code></div>
+    <div class="sw"><div class="c" style="background:#F59E0B"></div><p><b>Ambre</b> — accent, focus</p><code>#F59E0B</code></div>
+    <div class="sw"><div class="c" style="background:#16A34A"></div><p><b>Vert</b> — OK, entrée</p><code>#16A34A</code></div>
+    <div class="sw"><div class="c" style="background:#DC2626"></div><p><b>Rouge</b> — alerte, sortie</p><code>#DC2626</code></div>
+    <div class="sw"><div class="c" style="background:#F8FAFC"></div><p><b>Fond</b> — pages</p><code>#F8FAFC</code></div>
+  </div>
+  <h3>Typographie</h3>
+  <div class="typo"><div><span style="font-size:22px;font-weight:700">Titre d'écran 22 px</span><br><span class="subtle">Police système (system-ui)</span></div>
+    <div><span style="font-size:14px;font-weight:700;color:#334155">Titre de panneau 14 px</span></div><div><span style="font-size:13px">Texte courant 13 px</span></div>
+    <div><span class="mono" style="font-size:15px">VM8-042 · 1 250</span><br><span class="subtle">Chasse fixe : références, quantités</span></div></div>
+  <h3>Composants</h3>
+  <div class="comp"><button class="btn-primary">Action principale</button><button class="btn-secondary">Secondaire</button><button class="btn-danger">Supprimer</button>
+    <span class="badge badge-green">120</span><span class="badge badge-orange">12</span><span class="badge badge-red">0</span><span class="badge badge-blue">Expédiée</span>
+    <span><span class="status-dot dot-green"></span>Entrée</span><span><span class="status-dot dot-red"></span>Sortie</span><span><span class="status-dot dot-blue"></span>Transfert</span><span><span class="status-dot dot-orange"></span>Inventaire</span></div>
+  <div class="comp" style="margin-top:14px;align-items:flex-start">
+    <div class="alert alert-success" style="width:260px">Produit VM8-042 créé</div><div class="alert alert-error" style="width:300px">Stock insuffisant : disponible 160, demandé 999</div><div class="alert alert-info" style="width:260px">Votre session a expiré</div></div>
+  <div class="comp" style="margin-top:6px"><div class="stat" style="max-width:190px"><span class="stat-value">398</span><span class="stat-label">Unités en stock</span></div><div class="stat stat-alert" style="max-width:190px"><span class="stat-value">3</span><span class="stat-label">Sous le seuil</span></div>
+    <form class="form-grid" style="max-width:420px;flex:1"><label>Champ de formulaire<input value="Valeur"></label><label>Liste<select><option>Option</option></select></label></form></div>
+  <h3>Règles</h3>
+  <p style="font-size:13px;max-width:1000px">Contraste du texte ≥ 4,5:1 (vérifié par calcul) · la couleur n'est jamais seule porteuse d'information · contour de focus ambre de 3 px · boutons d'action principale à gauche · actions destructives en rouge avec confirmation · tableaux compacts, chiffres en chasse fixe alignés à droite.</p>
+</section>
+<section class="mock" id="mq-02-tableau-de-bord"><h2>Tableau de bord — maquette annotée</h2><div style="position:relative"><img src="png/proto-manager-dashboard.png"><span class="co" style="left:calc(13% - 15px);top:calc(15% - 15px)">1</span><span class="co" style="left:calc(31% - 15px);top:calc(10% - 15px)">2</span><span class="co" style="left:calc(39.5% - 15px);top:calc(33% - 15px)">3</span><span class="co" style="left:calc(55.5% - 15px);top:calc(41% - 15px)">4</span><span class="co" style="left:calc(72% - 15px);top:calc(33% - 15px)">5</span><span class="co" style="left:calc(12% - 15px);top:calc(92% - 15px)">6</span></div><ol class="legend"><li><b>1</b>Navigation latérale : seules les entrées autorisées pour le rôle sont affichées</li><li><b>2</b>Indicateurs clés ; couleur du liseré = état (vert OK, rouge alerte, ambre attention)</li><li><b>3</b>Pastille de stock : couleur + nombre (jamais la couleur seule)</li><li><b>4</b>Raccourci « Commander » : ouvre la commande pré-remplie</li><li><b>5</b>Type de mouvement : pastille + libellé</li><li><b>6</b>Utilisateur, rôle et déconnexion toujours visibles</li></ol></section>
+<section class="mock" id="mq-03-produits"><h2>Produits — maquette annotée</h2><div style="position:relative"><img src="png/proto-manager-produits.png"><span class="co" style="left:calc(20% - 15px);top:calc(12% - 15px)">1</span><span class="co" style="left:calc(23.5% - 15px);top:calc(21% - 15px)">2</span><span class="co" style="left:calc(70.5% - 15px);top:calc(27% - 15px)">3</span><span class="co" style="left:calc(84% - 15px);top:calc(27% - 15px)">4</span></div><ol class="legend"><li><b>1</b>Formulaire de création repliable (manager / admin)</li><li><b>2</b>Recherche et filtre par catégorie</li><li><b>3</b>Stock total coloré selon le seuil</li><li><b>4</b>Actions de ligne : modifier, supprimer (confirmation)</li></ol></section>
+<section class="mock" id="mq-04-commandes"><h2>Commandes — maquette annotée</h2><div style="position:relative"><img src="png/proto-manager-commandes.png"><span class="co" style="left:calc(30% - 15px);top:calc(11% - 15px)">1</span><span class="co" style="left:calc(52.5% - 15px);top:calc(40% - 15px)">2</span><span class="co" style="left:calc(71.5% - 15px);top:calc(52% - 15px)">3</span><span class="co" style="left:calc(86% - 15px);top:calc(40% - 15px)">4</span></div><ol class="legend"><li><b>1</b>Création : le fournisseur est déduit du produit</li><li><b>2</b>Statut sous forme de badge</li><li><b>3</b>Retard signalé en rouge</li><li><b>4</b>Une seule action d'avancement : l'étape suivante</li></ol></section>
+<section class="mock" id="mq-05-portail-fournisseur"><h2>Portail fournisseur — maquette annotée</h2><div style="position:relative"><img src="png/proto-fournisseur-portail.png"><span class="co" style="left:calc(14% - 15px);top:calc(13% - 15px)">1</span><span class="co" style="left:calc(80% - 15px);top:calc(12% - 15px)">2</span><span class="co" style="left:calc(60% - 15px);top:calc(30% - 15px)">3</span></div><ol class="legend"><li><b>1</b>Menu réduit à trois entrées pour le fournisseur</li><li><b>2</b>Rappel du cloisonnement des données</li><li><b>3</b>Uniquement les produits de ce fournisseur</li></ol></section>
+
+</body></html>

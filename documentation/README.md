@@ -11,6 +11,7 @@
 | [../README-DOCKER.md](../README-DOCKER.md) | Exploitation | Lancement et dépannage Docker Compose |
 | [../config-repo/README.md](../config-repo/README.md) | Exploitation | Configuration centralisée et publication SSH |
 | [../e2e-tests/README.md](../e2e-tests/README.md) | Qualité | Parcours de tests de bout en bout |
+| [maquettage/](maquettage/) | Tous | 8 wireframes, planche de charte, 4 maquettes annotées, prototype cliquable (`prototype/index.html`) |
 | [captures/](captures/) · [diagrammes/](diagrammes/) | Tous | Écrans de référence et diagrammes exportés |
 
 ## Regénérer les livrables
@@ -19,5 +20,6 @@ cd documentation/outils
 npm install playwright mermaid pptxgenjs     # + pandoc et python3 (pdfplumber, pypdf)
 node build-dossier.js                        # PDF du dossier (sommaire paginé)
 node export-diagrammes.js                    # PNG des diagrammes
+node build-maquettage.js                     # PNG des wireframes, maquettes et prototype
 node build-presentation.js                   # PPTX (APPLY_THEME = chemin de apply_theme.js du skill pptx, optionnel)
 ```

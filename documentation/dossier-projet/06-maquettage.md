@@ -2,43 +2,105 @@
 
 ## Démarche
 
-La conception de l'interface a suivi trois niveaux de fidélité :
+La conception de l'interface a suivi trois niveaux de fidélité croissante,
+chacun validé avant de passer au suivant. Tous les livrables sont versionnés
+dans `documentation/maquettage/` :
 
-1. **Wireframes** (fil de fer) : zones fonctionnelles en niveaux de gris,
-   sans style, pour valider la structure de chaque écran et la navigation
-   avec le futur utilisateur (responsable du magasin) ;
-2. **Maquettes** : application de la charte (couleurs, typographie,
-   composants) sur les écrans validés ;
-3. **Prototype** : enchaînement cliquable des écrans principaux (connexion →
-   tableau de bord → produits → stock → commandes) pour tester les parcours
-   avant le développement.
+| Étape | Objectif | Livrable | Fichier |
+|---|---|---|---|
+| 1. Wireframes | Valider la **structure** de chaque écran et le contenu, sans style : zones, champs, actions, règles d'affichage | 8 écrans annotés en niveaux de gris | `maquettage/wireframes.html` |
+| 2. Maquettes | Appliquer la **charte** (couleurs, typographie, composants) et justifier chaque choix d'ergonomie | Planche de charte + 4 écrans annotés | `maquettage/maquettes.html` |
+| 3. Prototype | Tester les **parcours** en cliquant, selon le rôle, avant de développer | Prototype HTML navigable (données fictives, aucune installation) | `maquettage/prototype/index.html` |
 
-Le principe retenu est **une page par grande fonction**, avec une barre de
-navigation latérale dont le contenu dépend du rôle : un fournisseur ne voit
-que « Commandes », « Mon portail » et « Messagerie ».
+Le principe retenu dès les wireframes : **une page par grande fonction**, une
+barre de navigation latérale dont le contenu dépend du rôle, les actions
+d'écriture visibles uniquement pour les rôles autorisés.
 
-## Wireframe de référence (tableau de bord)
+## Wireframes
+
+Les wireframes sont volontairement « bruts » (police manuscrite, gris,
+croix pour les zones) : ils servent à discuter du contenu et de la
+disposition sans se laisser distraire par l'esthétique. Les post-it jaunes
+notent les règles de gestion qui conditionnent l'affichage.
+
+![Wireframe — connexion](../maquettage/png/wf-01-connexion.png)
+
+![Wireframe — tableau de bord : six indicateurs, alertes de stock avec raccourci « Commander », derniers mouvements](../maquettage/png/wf-02-tableau-de-bord.png)
+
+![Wireframe — produits : création repliable, recherche, filtre, tableau avec actions](../maquettage/png/wf-03-produits.png)
+
+![Wireframe — stock : quatre opérations et état par emplacement](../maquettage/png/wf-04-stock.png)
+
+![Wireframe — commandes : création, filtre par statut, actions selon le statut](../maquettage/png/wf-05-commandes.png)
+
+![Wireframe — messagerie : conversations, fil, réponse, nouveau message](../maquettage/png/wf-06-messagerie.png)
+
+![Wireframe — portail fournisseur : menu réduit, données cloisonnées](../maquettage/png/wf-07-portail-fournisseur.png)
+
+![Wireframe — administration des comptes](../maquettage/png/wf-08-administration-comptes.png)
+
+## Maquettes
+
+La planche de charte fixe les couleurs, la typographie et les composants
+réutilisables ; elle a ensuite été transcrite telle quelle dans la feuille de
+style `app.css`. Les maquettes annotées justifient les choix d'ergonomie
+écran par écran.
+
+![Planche de charte graphique : couleurs, typographie, composants, règles](../maquettage/png/mq-01-charte.png)
+
+![Maquette annotée — tableau de bord](../maquettage/png/mq-02-tableau-de-bord.png)
+
+![Maquette annotée — produits](../maquettage/png/mq-03-produits.png)
+
+![Maquette annotée — commandes](../maquettage/png/mq-04-commandes.png)
+
+![Maquette annotée — portail fournisseur](../maquettage/png/mq-05-portail-fournisseur.png)
+
+## Prototype
+
+Le prototype est un fichier HTML autonome (`maquettage/prototype/index.html`,
+s'ouvre par double-clic) qui reprend la charte et enchaîne les écrans avec
+des données fictives :
+
+- la connexion avec `manager`, `admin` ou `fournisseur` adapte le menu et
+  les actions au rôle (le fournisseur arrive sur son portail et ne voit que
+  ses commandes) ;
+- tous les liens de navigation, les boutons « Commander », « Modifier »,
+  « Marquer expédiée »… sont actifs ; les enregistrements sont simulés par un
+  message de confirmation ;
+- il a servi à valider les parcours principaux avant d'écrire le code :
+  *alerte → commande*, *produit → modification*, *fournisseur → expédition*.
 
 ```mermaid
-flowchart TB
-  subgraph Ecran["Écran « Tableau de bord » — wireframe"]
-    direction TB
-    subgraph Nav["Barre latérale (selon le rôle)"]
-      N1[Logo] --- N2[Tableau de bord] --- N3[Produits] --- N4[Stock] --- N5[Mouvements] --- N6[Commandes] --- N7[Messagerie] --- N8[Utilisateur + déconnexion]
-    end
-    subgraph Main["Zone principale"]
-      T[Titre + salutation]
-      subgraph KPI["Indicateurs"]
-        K1[Produits] --- K2[Unités] --- K3[Sous le seuil] --- K4[Mouvements du jour] --- K5[Commandes en cours] --- K6[Non lus]
-      end
-      subgraph Bas[" "]
-        A[Alertes de stock<br/>produit · stock · seuil · bouton Commander] --- M[Derniers mouvements<br/>date · produit · type · qté · auteur]
-      end
-    end
-  end
+flowchart LR
+    L[Connexion] -->|manager / admin| D[Tableau de bord]
+    L -->|fournisseur| PF[Mon portail]
+    D -->|Commander| C[Commandes]
+    D --> P[Produits] -->|Modifier| PE[Modifier un produit] -->|Enregistrer| P
+    D --> S[Stock]
+    D --> M[Messagerie]
+    D -->|admin| A[Comptes]
+    PF --> CF[Mes commandes] -->|Marquer expédiée| CF
 ```
 
-## Charte graphique
+![Prototype — écran de connexion (choix du rôle)](../maquettage/png/proto-login.png)
+
+![Prototype — commandes vues par le fournisseur : ses commandes seulement, sans création ni annulation](../maquettage/png/proto-fournisseur-commandes.png)
+
+### Du prototype à l'application
+
+Le développement a repris la structure et les composants du prototype. Les
+écarts sont des améliorations décidées pendant la réalisation :
+
+| Prototype | Application réalisée | Raison |
+|---|---|---|
+| 9 écrans (connexion, tableau de bord, produits, modification, stock, commandes, messagerie, portail, comptes) | 17 écrans : ajout de Mouvements, Référentiels, Journal d'audit et des formulaires de modification | Couvrir le CRUD complet et la traçabilité |
+| Suppression immédiate | Confirmation avant toute suppression (`data-confirm`) | Éviter les suppressions accidentelles |
+| Messagerie : réponse dans le fil seulement | Ajout de « Nouveau message » avec la liste des **seuls contacts autorisés** | Règle RG11 visible dans l'interface |
+| Actions toujours « réussies » | Messages d'erreur renvoyés par le serveur (« Stock insuffisant… », « Transition refusée… ») | Retour clair à l'utilisateur |
+| Recherche et filtres décoratifs | Recherche et filtres fonctionnels (produits, mouvements, commandes, audit) | Usage réel avec des centaines de lignes |
+
+## Charte graphique retenue
 
 | Élément | Choix | Justification |
 |---|---|---|
