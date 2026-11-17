@@ -23,7 +23,7 @@ interne et journal d'audit.
 
 | | |
 |---|---|
-| Candidat | *[Prénom NOM — à compléter]* |
+| Candidat | Lucas Giacobazzi Gendrau |
 | Formation | Titre professionnel Concepteur Développeur d'Applications |
 | Organisme | *[Centre de formation — à compléter]*, Nouvelle-Aquitaine |
 | Période du projet | *[dates — à compléter]* |
