@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>OptiStock — Administration des comptes</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div class="app-shell">
+  <div th:replace="~{fragments/sidebar :: sidebar('admin-users')}"></div>
+  <main id="main-content">
+    <header class="screen-head">
+      <div><h1>Comptes utilisateurs</h1><p class="subtle">Création, rôles, activation — réservé aux administrateurs</p></div>
+    </header>
+
+    <div class="alert alert-success" th:if="${success}" th:text="${success}">OK</div>
+    <div class="alert alert-error" th:if="${error}" th:text="${error}">Erreur</div>
+
+    <div class="panel">
+      <h2>Créer un compte</h2>
+      <form th:action="@{/admin/users}" method="post" class="form-grid">
+        <label>Identifiant<input type="text" name="username" required="required"/></label>
+        <label>Email<input type="email" name="email" required="required"/></label>
+        <label>Mot de passe<input type="password" name="password" required="required" minlength="6"/></label>
+        <label>Rôle
+          <select name="role" required="required">
+            <option value="EMPLOYE">Employé</option>
+            <option value="MANAGER">Manager</option>
+            <option value="ADMIN">Admin</option>
+            <option value="FOURNISSEUR">Fournisseur</option>
+          </select>
+        </label>
+        <label>Id fournisseur (uniquement si rôle Fournisseur)
+          <input type="number" name="fournisseurRefId" min="1"/>
+        </label>
+        <button type="submit" class="btn-primary">Créer</button>
+      </form>
+    </div>
+
+    <table class="data-table">
+      <thead><tr><th>Identifiant</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr th:each="u : ${users}">
+          <td th:text="${u.username()}">-</td>
+          <td th:text="${u.email()}">-</td>
+          <td th:text="${u.role()}">-</td>
+          <td>
+            <span class="status-dot" th:classappend="${u.enabled()} ? 'dot-green' : 'dot-red'"></span>
+            <span th:text="${u.enabled()} ? 'Actif' : 'Désactivé'">-</span>
+          </td>
+          <td>
+            <form th:action="@{'/admin/users/' + ${u.id()} + '/toggle'}" method="post" style="display:inline;">
+              <input type="hidden" name="enabled" th:value="${u.enabled()}"/>
+              <button type="submit" class="btn-primary" style="padding:5px 10px;font-size:12px;"
+                      th:text="${u.enabled()} ? 'Désactiver' : 'Activer'">-</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(users)}"><td colspan="5" class="subtle">Aucun utilisateur.</td></tr>
+      </tbody>
+    </table>
+  </main>
+</div>
+</body>
+</html>

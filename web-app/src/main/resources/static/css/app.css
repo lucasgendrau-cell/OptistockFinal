@@ -47,8 +47,12 @@ nav{flex:1;display:flex;flex-direction:column;}
 .role-MANAGER .role-dot{background:var(--green);}
 .role-ADMIN .role-dot{background:#818CF8;}
 .role-FOURNISSEUR .role-dot{background:var(--orange);}
-.sidebar-foot a{color:#64748B;font-size:12px;text-decoration:none;}
+.sidebar-foot a{color:#94A3B8;font-size:12px;text-decoration:none;}
 .sidebar-foot a:hover{color:#fff;}
+/* Lien d'evitement (RGAA 12.7) : invisible jusqu'a recevoir le focus clavier */
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--blue);color:#fff;
+  padding:10px 16px;z-index:100;border-radius:0 0 4px 0;text-decoration:none;font-size:13px;}
+.skip-link:focus{left:0;}
 
 main{flex:1;padding:28px 32px;}
 .screen-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
@@ -79,7 +83,7 @@ table th{color:var(--muted);font-weight:600;font-size:11px;text-transform:upperc
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;}
 .form-grid label{font-size:12px;font-weight:600;color:var(--ink-soft);}
 .form-grid input, .form-grid select{display:block;width:100%;margin-top:4px;padding:8px 10px;
-  border:1px solid var(--border);border-radius:4px;font-size:13px;font-family:var(--font-ui);}
+  border:1px solid #64748B;border-radius:4px;font-size:13px;font-family:var(--font-ui);}
 .form-grid button{grid-column:1/-1;justify-self:start;}
 
 .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid var(--border);}

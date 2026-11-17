@@ -10,6 +10,20 @@
         <module name="config-server" />
         <module name="discovery" />
       </profile>
+      <profile name="Annotation profile for web-app" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
+        </processorPath>
+        <module name="stock-service" />
+        <module name="web-app" />
+        <module name="messaging-service" />
+        <module name="order-service" />
+        <module name="gateway" />
+      </profile>
       <profile name="Annotation profile for audit-service" enabled="true">
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
@@ -17,13 +31,8 @@
         <processorPath useClasspath="false">
           <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.46/lombok-1.18.46.jar" />
         </processorPath>
-        <module name="stock-service" />
-        <module name="web-app" />
-        <module name="messaging-service" />
-        <module name="auth-service" />
         <module name="audit-service" />
-        <module name="order-service" />
-        <module name="gateway" />
+        <module name="auth-service" />
       </profile>
     </annotationProcessing>
   </component>

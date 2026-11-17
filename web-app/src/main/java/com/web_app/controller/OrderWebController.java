@@ -92,6 +92,9 @@ public class OrderWebController {
 
     private String currentRole() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            return null;
+        }
         return authentication.getAuthorities().stream()
                 .findFirst()
                 .map(a -> a.getAuthority().replace("ROLE_", ""))
@@ -100,6 +103,9 @@ public class OrderWebController {
 
     private Long currentSupplierId() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
+            return null;
+        }
         Object details = authentication.getDetails();
         return details instanceof Long ? (Long) details : null;
     }

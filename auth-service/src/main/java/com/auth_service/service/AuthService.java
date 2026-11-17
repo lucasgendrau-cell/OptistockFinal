@@ -58,6 +58,18 @@ public class AuthService {
     }
 
     /**
+     * Utilise par stock-service pour retrouver QUEL compte FOURNISSEUR
+     * correspond a un id de fournisseur (sens inverse de fournisseurRefId,
+     * qui va normalement de User vers Fournisseur).
+     */
+    public UserSummary getUserBySupplierId(Long supplierId) {
+        User user = userRepository.findByFournisseurRefId(supplierId)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Aucun compte FOURNISSEUR associe a l'id fournisseur : " + supplierId));
+        return new UserSummary(user.getUsername(), user.getRole().name());
+    }
+
+    /**
      * L'audit ne doit jamais faire echouer un login : si audit-service est
      * injoignable, on avale l'erreur ici (dans un systeme plus mature, on
      * passerait par une file d'evenements/retry plutot qu'un appel

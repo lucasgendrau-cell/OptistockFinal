@@ -1,4 +1,5 @@
 <div th:fragment="sidebar(active)" xmlns:th="http://www.thymeleaf.org">
+  <a href="#main-content" class="skip-link">Aller au contenu principal</a>
   <aside class="sidebar" th:classappend="'role-' + ${currentRole}">
     <div class="brand">Opti<strong>Stock</strong></div>
     <nav>
@@ -14,8 +15,12 @@
          th:classappend="${active == 'referentiels'} ? 'active' : ''">Référentiels</a>
       <a href="/orders" class="nav-link" th:if="${currentRole == 'MANAGER' or currentRole == 'ADMIN' or currentRole == 'FOURNISSEUR'}"
          th:classappend="${active == 'orders'} ? 'active' : ''">Commandes</a>
+      <a href="/portail" class="nav-link" th:if="${currentRole == 'FOURNISSEUR'}"
+         th:classappend="${active == 'portail'} ? 'active' : ''">Mon portail</a>
       <a href="/messages" class="nav-link"
          th:classappend="${active == 'messages'} ? 'active' : ''">Messagerie</a>
+      <a href="/admin/users" class="nav-link" th:if="${currentRole == 'ADMIN'}"
+         th:classappend="${active == 'admin-users'} ? 'active' : ''">Administration</a>
     </nav>
     <div class="sidebar-foot">
       <div class="user-pill"><span class="role-dot"></span><span th:text="${currentUsername}">user</span></div>

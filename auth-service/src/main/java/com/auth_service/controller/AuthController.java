@@ -39,4 +39,13 @@ public class AuthController {
     public ResponseEntity<UserSummary> getUser(@PathVariable String username) {
         return ResponseEntity.ok(authService.getUserSummary(username));
     }
+
+    /**
+     * Consomme par stock-service pour retrouver le compte FOURNISSEUR a
+     * contacter lors d'une demande de reapprovisionnement.
+     */
+    @GetMapping("/users/by-supplier/{supplierId}")
+    public ResponseEntity<UserSummary> getUserBySupplier(@PathVariable Long supplierId) {
+        return ResponseEntity.ok(authService.getUserBySupplierId(supplierId));
+    }
 }
