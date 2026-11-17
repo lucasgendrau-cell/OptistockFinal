@@ -14,7 +14,7 @@
 ```mermaid
 flowchart LR
     subgraph GitHub
-      R[(OptiStockConfig<br/>branche master<br/>application.yml + 7 fichiers)]
+      R[(OptiStockConfig<br/>branche main<br/>application.yml + 7 fichiers)]
     end
     CS[config-server :8888] -->|SSH, clé de déploiement<br/>lecture seule| R
     CS -. profil native .-> L[(dossier config-repo/)]

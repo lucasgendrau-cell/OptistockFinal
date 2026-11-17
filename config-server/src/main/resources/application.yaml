@@ -11,7 +11,7 @@ spring:
         # la cle de la machine (~/.ssh). Voir config-repo/README.md.
         git:
           uri: ${CONFIG_GIT_URI:git@github.com:lucasgendrau-cell/OptiStockConfig.git}
-          default-label: master
+          default-label: main
           ignore-local-ssh-settings: false
           strict-host-key-checking: false
           clone-on-start: false

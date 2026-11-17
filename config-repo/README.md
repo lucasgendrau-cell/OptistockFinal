@@ -28,12 +28,12 @@ ssh-keygen -t ed25519 -C "optistock-config" -f ~/.ssh/id_ed25519
 #    coller ~/.ssh/id_ed25519.pub (lecture seule suffit pour config-server)
 # 3. Vérifier
 ssh -T git@github.com        # -> "Hi ...! You've successfully authenticated"
-# 4. Publier (branche master, celle lue par config-server)
+# 4. Publier (branche main, celle lue par config-server)
 cd config-repo
-git init -b master
+git init -b main
 git add . && git commit -m "Configuration OptiStock"
 git remote add origin git@github.com:lucasgendrau-cell/OptiStockConfig.git
-git push -u origin master
+git push -u origin main
 ```
 
 ## Vérifier
