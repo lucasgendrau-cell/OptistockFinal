@@ -5,6 +5,8 @@ spring:
   application:
     name: discovery
   config:
+    # discovery garde sa configuration en local (il demarre juste apres
+    # config-server) ; l'import reste optionnel.
     import: optional:configserver:http://localhost:8888
 
 eureka:

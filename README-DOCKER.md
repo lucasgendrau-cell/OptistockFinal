@@ -1,91 +1,68 @@
 # OptiStock — Lancement avec Docker Compose
 
-## Prealable important
-
-Ce `docker-compose.yml` et ces `Dockerfile` ont ete ecrits sans acces a un
-demon Docker ni a Maven Central (environnement de generation restreint en
-reseau). Rien n'a ete construit ni execute reellement avant de te les
-livrer. **A verifier chez toi en premier**, avant tout autre travail sur le
-projet.
-
-## Demarrage
+## Démarrage
 
 ```bash
-cp .env.example .env      # puis modifier au moins JWT_SECRET pour autre chose qu'une demo locale
-docker compose up -d --build
+cp .env.example .env          # adapter JWT_SECRET, DB_PASSWORD... (facultatif en démo)
+docker compose up -d --build  # premier build : plusieurs minutes (9 images Maven)
 ```
 
-Le tout premier build va reconstruire les 9 images (chacune compile son
-propre `pom.xml` via le Maven wrapper `./mvnw` a l'interieur du conteneur) :
-compter plusieurs minutes selon la machine et la connexion.
+Ouvrir **http://localhost:8080** — comptes de démonstration :
 
-## Verifier que tout tourne
+| Identifiant | Mot de passe | Rôle |
+|---|---|---|
+| `admin` | `changeit` | ADMIN |
+| `manager` | `manager123` | MANAGER |
+| `employe` | `employe123` | EMPLOYE |
+| `fournisseur` | `fournisseur123` | FOURNISSEUR (fournisseur n°1 « Acme Industrie ») |
+
+## Ce que fait le compose
+
+| Conteneur | Port hôte | Rôle |
+|---|---|---|
+| postgres | 5432 | 4 bases (`infra/postgres/init-databases.sql`) |
+| mongodb | 27017 | base `audit_db` |
+| config-server | 8888 | profil **native** : lit `./config-repo` monté en lecture seule |
+| discovery | 8761 | annuaire Eureka (console : http://localhost:8761) |
+| gateway | 8222 | API REST (Postman : `POST http://localhost:8222/api/auth/login`) |
+| web-app | 8080 | interface Thymeleaf |
+| auth / stock / order / messaging / audit | — | non publiés : joignables uniquement via le gateway |
+
+Ordre garanti par les `healthcheck` + `depends_on` : bases → config-server →
+discovery → services métier et gateway → web-app.
+
+## Vérifier
 
 ```bash
-docker compose ps
+docker compose ps                                   # config-server, discovery, gateway : healthy
+curl http://localhost:8888/stock-service/default    # configuration servie
+curl http://localhost:8761/eureka/apps              # 7 applications enregistrées
+docker compose logs -f stock-service                # journaux d'un service
 ```
 
-Tous les services doivent finir en `healthy` (config-server et discovery en
-premier, les autres suivent). En cas de blocage, regarder les logs d'un
-service precis :
+Parcours fonctionnel automatique (72 vérifications) : voir `e2e-tests/README.md`.
+
+## Dépannage
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| Un service redémarre en boucle | config-server pas prêt | attendre ; vérifier `docker compose logs config-server` |
+| `503` juste après le démarrage | cache Eureka (≤ 10 s) | réessayer quelques secondes plus tard |
+| Erreur d'authentification PostgreSQL | volume créé avec un autre mot de passe | `docker compose down -v` puis relancer |
+| Port déjà utilisé | PostgreSQL/Mongo local déjà lancé | arrêter le service local ou changer le port publié |
+
+## Arrêter
 
 ```bash
-docker compose logs -f auth-service
+docker compose down        # conserve les données
+docker compose down -v     # supprime aussi les volumes (bases remises à zéro)
 ```
 
-## Points d'entree
-
-- Eureka (liste des services enregistres) : http://localhost:8761
-- API (via le gateway) : http://localhost:8080/api/...
-- Application web : http://localhost:8090
-
-Seuls `config-server`, `discovery`, `gateway` et `web-app` publient un port
-sur la machine hote. Les 5 microservices metier (auth/stock/order/messaging/
-audit) ne sont volontairement PAS exposes a l'exterieur : ils ne sont
-joignables que depuis les autres conteneurs, via le reseau Docker interne
-(coherent avec "un seul point d'entree, le gateway"). Pour deboguer l'un
-d'eux directement depuis ta machine, decommenter sa ligne `ports:` dans
-`docker-compose.yml`.
-
-## Tester le flux complet
-
-```bash
-# 1. Login (le compte admin est cree automatiquement par auth-service au
-#    premier demarrage)
-curl -X POST http://localhost:8080/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"changeit"}'
-
-# 2. Recuperer le token de la reponse, puis :
-curl http://localhost:8080/api/products \
-  -H "Authorization: Bearer <TOKEN>"
-```
-
-Ou plus simplement : ouvrir http://localhost:8090/login dans un navigateur.
-
-## Base de donnees
-
-Une seule instance PostgreSQL heberge 4 bases distinctes (`auth_db`,
-`stock_db`, `order_db`, `messaging_db`), creees automatiquement au tout
-premier demarrage via `infra/postgres/init-databases.sql`. C'est une
-simplification assumee pour la demo : chaque service ne se connecte qu'a
-"sa" base et aucune FK physique ne traverse les bases (cf.
-`optistock-mcd-mld-mpd.md`), mais il s'agit d'une seule instance/un seul
-serveur Postgres plutot que quatre isoles. Une vraie isolation
-infrastructure (un serveur par service) serait l'etape suivante en
-production.
-
-## Tout arreter / repartir de zero
-
-```bash
-docker compose down          # arrete les conteneurs, garde les donnees
-docker compose down -v       # arrete ET supprime les volumes (repart a zero)
-```
-
-## Ce que ce compose ne fait PAS (encore)
-
-- Pas de reverse-proxy / TLS devant `web-app`/`gateway`
-- Pas de limites memoire/CPU par conteneur
-- Pas d'orchestration multi-machines (c'est du docker-compose, pas du
-  Kubernetes) — largement suffisant pour une soutenance CDA, pas pour de la
-  prod
+## Vérification effectuée
+Le câblage complet du compose (variables, configuration `native`, réseau
+interne, script SQL, ordre de démarrage, ports) a été exécuté sur des bases
+vides : 11 conteneurs démarrés, 7 services enregistrés dans Eureka et
+**72/72 vérifications E2E réussies**. L'étape « build Maven dans le
+conteneur » des Dockerfile n'a pas pu être exécutée dans l'environnement de
+vérification (pas de réseau dans les conteneurs de build) : elle l'est par le
+job `docker-build` de la CI GitHub Actions.

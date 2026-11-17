@@ -7,10 +7,21 @@ spring:
   cloud:
     config:
       server:
+        # Mode par defaut : depot GitHub prive OptiStockConfig, lu en SSH avec
+        # la cle de la machine (~/.ssh). Voir config-repo/README.md.
         git:
-          uri: git@github.com:lucasgendrau-cell/OptiStockConfig.git
+          uri: ${CONFIG_GIT_URI:git@github.com:lucasgendrau-cell/OptiStockConfig.git}
           default-label: master
           ignore-local-ssh-settings: false
           strict-host-key-checking: false
-        #native:
-        #  search-locations: classpath:/configurations
+          clone-on-start: false
+        # Mode "native" (profil native) : lit le dossier config-repo/ local.
+        # Secours sans GitHub, et mode utilise par Docker et la CI.
+        native:
+          search-locations: ${CONFIG_NATIVE_LOCATIONS:file:../config-repo/,file:./config-repo/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

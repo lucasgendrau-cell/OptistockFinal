@@ -13,7 +13,7 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 RUN chown spring:spring app.jar
 USER spring:spring
-EXPOSE 8090
+EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=8 \
-    CMD curl -f http://localhost:8090/actuator/health || exit 1
+    CMD curl -f http://localhost:8080/actuator/health || exit 1
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

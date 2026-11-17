@@ -11,6 +11,11 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(DependencyUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleUnavailable(DependencyUnavailableException ex) {
+        return body(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
+
     @ExceptionHandler(ForbiddenContactException.class)
     public ResponseEntity<Map<String, Object>> handleForbiddenContact(ForbiddenContactException ex) {
         return body(HttpStatus.FORBIDDEN, ex.getMessage());

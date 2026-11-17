@@ -1,0 +1,4 @@
+# Front Thymeleaf. Appelle l'API via le nom logique "GATEWAY" (Eureka) :
+# le port reel du gateway (8222) n'apparait nulle part dans la web-app.
+server:
+  port: 8080

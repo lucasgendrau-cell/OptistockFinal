@@ -74,7 +74,13 @@ public class MessagingWebController {
     private List<ConversationView> fillCommon(Model model) {
         List<ConversationView> conversations = messagingClient.getConversations();
         model.addAttribute("conversations", conversations);
-        model.addAttribute("contacts", messagingClient.getContacts());
+        try {
+            model.addAttribute("contacts", messagingClient.getContacts());
+        } catch (FeignException ex) {
+            // La lecture des conversations reste possible meme si l'annuaire ne repond pas.
+            model.addAttribute("contacts", List.of());
+            model.addAttribute("info", "Liste des destinataires momentanément indisponible, réessayez dans quelques secondes.");
+        }
         return conversations;
     }
 }

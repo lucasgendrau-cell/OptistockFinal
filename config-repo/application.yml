@@ -1,0 +1,42 @@
+# =====================================================================
+# Configuration PARTAGEE par tous les services clients du config-server.
+# Chaque service recoit : application.yml (ce fichier) + <son-nom>.yml
+# (le fichier specifique l'emporte en cas de doublon).
+#
+# Les ${VARIABLE:defaut} sont resolus COTE SERVICE au demarrage : la valeur
+# par defaut sert en local (IntelliJ), la variable d'environnement la
+# remplace en Docker/CI/production sans modifier ce depot.
+# =====================================================================
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    # Rafraichissement rapide du registre local (defaut 30 s) : un service qui
+    # vient de demarrer est joignable en quelques secondes.
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 10
+
+spring:
+  cloud:
+    loadbalancer:
+      cache:
+        # Cache des instances cote client (defaut 35 s) : reduit pour eviter des
+        # "503 No servers available" juste apres le demarrage d'un service.
+        ttl: 5s
+
+optistock:
+  jwt:
+    # Cle HS256 (32 octets, base64) : UNE SEULE valeur pour tout le systeme
+    # (auth-service signe, tous les autres verifient). En production : ne
+    # jamais laisser la valeur par defaut, fournir JWT_SECRET.
+    secret: ${JWT_SECRET:SqxhZYK9bK/8g2U4GKXuxmyqnRPkQmXmxPDfx1k9p7A=}
+    expiration-minutes: 60
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info

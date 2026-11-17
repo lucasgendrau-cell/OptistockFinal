@@ -1,36 +1,12 @@
-server:
-  port: 8084
-
+# Configuration CENTRALISEE : tout le reste (port, base de donnees, Eureka,
+# secret JWT...) est servi par config-server depuis le depot Git
+# OptiStockConfig (copie de reference : dossier config-repo/ a la racine).
+#
+# config-server doit donc etre demarre AVANT ce service. Import non
+# "optional" volontairement : sans configuration, le service s'arrete tout
+# de suite avec un message clair au lieu de demarrer a moitie configure.
 spring:
   application:
     name: messaging-service
   config:
-    import: optional:configserver:http://localhost:8888
-  datasource:
-    url: jdbc:postgresql://localhost:5432/messaging_db
-    username: postgres
-    password: Pasword@12
-  jpa:
-    hibernate:
-      ddl-auto: update
-    open-in-view: false
-    properties:
-      hibernate:
-        format_sql: true
-
-eureka:
-  client:
-    service-url:
-      defaultZone: http://localhost:8761/eureka/
-  instance:
-    prefer-ip-address: true
-
-optistock:
-  jwt:
-    secret: ${JWT_SECRET:SqxhZYK9bK/8g2U4GKXuxmyqnRPkQmXmxPDfx1k9p7A=}
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health, info
+    import: configserver:${CONFIG_SERVER_URL:http://localhost:8888}

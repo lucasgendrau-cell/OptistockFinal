@@ -1,0 +1,11 @@
+# Point d'entree unique de l'API (routes declarees en Java : GatewayRoutesConfig).
+server:
+  port: 8222
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # pas d'endpoint "gateway" (il n'existe que sur la variante WebFlux) :
+        # /actuator/mappings liste les routes enregistrees.
+        include: health, info, mappings

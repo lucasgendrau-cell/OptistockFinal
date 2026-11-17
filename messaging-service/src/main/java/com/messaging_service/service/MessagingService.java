@@ -4,6 +4,7 @@ import com.messaging_service.client.AuthServiceClient;
 import com.messaging_service.client.dto.UserSummary;
 import com.messaging_service.dto.ConversationSummary;
 import com.messaging_service.dto.SendMessageRequest;
+import com.messaging_service.exception.DependencyUnavailableException;
 import com.messaging_service.exception.ForbiddenContactException;
 import com.messaging_service.exception.ResourceNotFoundException;
 import com.messaging_service.model.Conversation;
@@ -113,7 +114,13 @@ public class MessagingService {
      */
     public List<UserSummary> getAllowedContacts(String username, Role role) {
         Set<Role> allowed = ALLOWED_CONTACTS.getOrDefault(role, Set.of());
-        return authServiceClient.getDirectory().stream()
+        List<UserSummary> directory;
+        try {
+            directory = authServiceClient.getDirectory();
+        } catch (RuntimeException ex) {
+            throw new DependencyUnavailableException("Annuaire des utilisateurs momentanement indisponible", ex);
+        }
+        return directory.stream()
                 .filter(user -> !user.username().equals(username))
                 .filter(user -> allowed.contains(Role.valueOf(user.role())))
                 .toList();

@@ -1,0 +1,20 @@
+# Configuration specifique de stock-service (complete application.yml).
+server:
+  port: 8082
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/stock_db
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:Pasword@12}
+  jpa:
+    hibernate:
+      # "update" pour le developpement. En production : Flyway/Liquibase +
+      # ddl-auto: validate (le schema ne doit jamais evoluer "tout seul").
+      ddl-auto: update
+    open-in-view: false
+
+optistock:
+  seed:
+    # Catalogue de demonstration insere si la base est vide : false en production.
+    demo-data: ${DEMO_DATA:true}

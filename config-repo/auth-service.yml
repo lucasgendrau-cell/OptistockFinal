@@ -1,0 +1,22 @@
+# Configuration specifique de auth-service (complete application.yml).
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/auth_db
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:Pasword@12}
+  jpa:
+    hibernate:
+      # "update" pour le developpement. En production : Flyway/Liquibase +
+      # ddl-auto: validate (le schema ne doit jamais evoluer "tout seul").
+      ddl-auto: update
+    open-in-view: false
+
+optistock:
+  seed:
+    # Compte admin cree au premier demarrage s'il n'existe pas.
+    admin-password: ${ADMIN_SEED_PASSWORD:changeit}
+    # Comptes de demonstration (manager, employe, fournisseur) : false en production.
+    demo-users: ${DEMO_DATA:true}
