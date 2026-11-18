@@ -8,7 +8,7 @@
 
 ## 0. LES 6 CHOSES À SAVOIR AVANT TOUT
 
-1. **Tout le travail est sur GitHub, rien n'est perdu.** Dépôt `lucasgendrau-cell/OptistockFinal`, branche **`master`** = commit **`7d78d8f`** [VÉRIFIÉ]. Dépôt de configuration `lucasgendrau-cell/OptiStockConfig`, branche **`main`** = commit **`af4b9cd`** [VÉRIFIÉ]. La branche de travail `ccr-1ff4254e-cdsdzo` pointe sur le même commit que `master` ; sa suppression a échoué depuis la session (proxy git) → l'utilisateur doit la supprimer lui-même sur GitHub.
+1. **Tout le travail est sur GitHub, rien n'est perdu.** Dépôt `lucasgendrau-cell/OptistockFinal`, branche **`master`** = tout le travail jusqu'au commit **`7d78d8f`**, puis l'ajout de ce HANDOFF (commits suivants) [VÉRIFIÉ]. Dépôt de configuration `lucasgendrau-cell/OptiStockConfig`, branche **`main`** = commit **`af4b9cd`** [VÉRIFIÉ]. La branche de travail `ccr-1ff4254e-cdsdzo` pointe sur le même commit que `master` ; sa suppression a échoué depuis la session (proxy git) → l'utilisateur doit la supprimer lui-même sur GitHub.
 2. **Le projet est terminé et vérifié** : 9 modules compilent, **75 tests JUnit / 75** passent (`mvn verify`), **72/72** vérifications E2E Playwright, testé en local, en configuration centralisée et sous **Docker Compose** [VÉRIFIÉ]. Ne pas « refaire » ce qui est fait ; partir de `master`.
 3. **Contrairement à la première session**, l'environnement de cette session avait Java 21 (compile en `release 17`), Maven Central, PostgreSQL 16, Docker et Node/Playwright. **Une nouvelle session peut ne pas les avoir** : vérifier d'abord (`java -version`, `mvn -v`, `docker info`, `curl` vers repo.maven.apache.org) avant de promettre une compilation.
 4. **Ports réels de l'utilisateur, à ne jamais changer** : gateway **8222**, web-app **8080**. Identifiants PostgreSQL : **`postgres` / `Pasword@12`** (valeurs par défaut dans la configuration centralisée, surchargeables par variables d'environnement).
@@ -200,7 +200,7 @@ Régénération (ex.) : `NODE_PATH=<node_modules avec mermaid, pptxgenjs> MERMAI
 ---
 
 ## 12. ÉTAT EXACT ACTUEL
-- **GitHub** : `OptistockFinal/master` = `7d78d8f` (tout), `OptistockFinal/ccr-1ff4254e-cdsdzo` = `7d78d8f` (à supprimer par l'utilisateur), `OptiStockConfig/main` = `af4b9cd`.
+- **GitHub** : `OptistockFinal/master` = `7d78d8f` + commits du HANDOFF, `OptistockFinal/ccr-1ff4254e-cdsdzo` = même commit que master (à supprimer par l'utilisateur), `OptiStockConfig/main` = `af4b9cd`.
 - **Fichiers livrés dans le chat** (dernières versions) : `OptiStock.zip` (master `7d78d8f`), `OptiStockConfig.zip` (main `af4b9cd`), dossier PDF 104 p., PPTX, préparation jury PDF, tuto PDF.
 - **Ce HANDOFF** : `HANDOFF.md` à la racine d'OptistockFinal.
 - Liste exhaustive des fichiers ajoutés/modifiés depuis le zip d'origine : `CHANGELOG.md` (+ commits suivants : `documentation/maquettage/**`, `documentation/TUTO-DEPLOIEMENT-PC.md`, PDF, `config-server` `default-label: main`, `HANDOFF.md`).
