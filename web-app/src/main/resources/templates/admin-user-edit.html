@@ -23,7 +23,7 @@
         </label>
         <label id="edit-supplier-field" class="full">Fournisseur lié
           <select name="fournisseurRefId">
-            <option value="">— choisir —</option>
+            <option value="">Choisir un fournisseur</option>
             <option th:each="s : ${suppliers}" th:value="${s.id()}" th:text="${s.name()}"
                     th:selected="${user.fournisseurRefId() != null and user.fournisseurRefId() == s.id()}"></option>
           </select>

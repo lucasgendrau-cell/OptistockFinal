@@ -1,10 +1,10 @@
 @page { size: A4; }
-html { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.4pt; color: #1E293B; line-height: 1.5; }
+html { font-family: "Liberation Sans", Arial, sans-serif; font-size: 10.4pt; color: #1E293B; line-height: 1.5; }
 body { margin: 0; }
 .cover { height: 257mm; position: relative; page-break-after: always; display: flex; }
 .cover-band { width: 16mm; background: #0F172A; border-right: 5mm solid #F59E0B; }
 .cover-body { padding: 40mm 18mm 0 18mm; flex: 1; }
-.cover-kicker { color: #475569; font-size: 10pt; letter-spacing: .02em; }
+.cover-kicker { color: #475569; font-size: 10pt; text-align: left; }
 .cover-title { font-size: 54pt; margin: 18mm 0 4mm; font-weight: 800; color: #0F172A; letter-spacing: -.02em; border: none; }
 .cover-title span { color: #2563EB; }
 .cover-sub { font-size: 17pt; color: #334155; margin: 0 0 22mm; line-height: 1.35; }
@@ -44,7 +44,7 @@ blockquote p { margin: 0 0 1.5mm; }
 figure { margin: 4mm 0 6mm; text-align: center; page-break-inside: avoid; }
 figure img { max-width: 100%; max-height: 190mm; border: 1px solid #CBD5E1; box-shadow: 0 1px 3px rgba(15,23,42,.12); }
 figure img.mobile { width: 62mm; }
-figcaption { font-size: 8.8pt; color: #475569; margin-top: 1.8mm; font-style: italic; }
+figcaption { font-size: 9pt; color: #334155; margin-top: 2mm; }
 .mermaid { text-align: center; margin: 3mm 0 5mm; page-break-inside: avoid; }
 .mermaid svg { max-width: 100% !important; height: auto; max-height: 215mm; }
 ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
@@ -52,3 +52,12 @@ li { margin: .6mm 0; }
 hr { border: none; border-top: 1px solid #E2E8F0; }
 .cover h1, .toc h1 { page-break-before: auto; }
 .cover-title { border-bottom: none !important; padding-bottom: 0; }
+
+/* Pages paysage pour les figures larges (captures, wireframes, maquettes, diagrammes) :
+   +50 % de largeur, texte des images >= 7 pt une fois imprime. */
+@page paysage { size: A4 landscape; }
+.paysage { page: paysage; }
+.paysage figure { margin: 0 0 5mm; }
+.paysage figure img { max-height: 160mm; max-width: 100%; }
+.paysage .mermaid svg { max-height: 162mm; }
+figure img.mobile { width: 85mm; }

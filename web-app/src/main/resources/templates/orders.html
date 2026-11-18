@@ -17,7 +17,7 @@
         <label class="full">Produit
           <select name="productId" required="required">
             <option th:each="p : ${products}" th:value="${p.id()}"
-                    th:text="${p.reference()} + ' — ' + ${p.name()} + (${p.supplier() != null} ? ' (' + ${p.supplier().name()} + ')' : '')"
+                    th:text="${p.reference()} + ' - ' + ${p.name()} + (${p.supplier() != null} ? ' (' + ${p.supplier().name()} + ')' : '')"
                     th:selected="${param.productId != null and param.productId[0] == '' + p.id()}"></option>
           </select>
         </label>

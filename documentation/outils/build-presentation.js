@@ -15,7 +15,7 @@ const THEME = { name: 'OptiStock', headFontFace: 'Calibri', bodyFontFace: 'Calib
 const HEX = THEME.colors;
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_WIDE';
-pres.title = 'OptiStock — Soutenance CDA'; pres.subject = 'Titre professionnel Concepteur Développeur d\'Applications';
+pres.title = 'OptiStock - Soutenance CDA'; pres.subject = 'Titre professionnel Concepteur Développeur d\'Applications';
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
 
@@ -28,7 +28,7 @@ pres.defineSlideMaster({ title: 'SECTION', background: { color: C.text1 }, objec
   slideNumber: { x: 12.3, y: 7.0, w: 0.6, h: 0.3, fontSize: 10, color: C.background2 } });
 pres.defineSlideMaster({ title: 'CONTENU', background: { color: C.background1 }, margin: [0.5, 0.6, 0.6, 0.6], objects: [
   { placeholder: { options: { name: 'title', type: 'title', x: 0.6, y: 0.35, w: 12.1, h: 0.85, fontSize: 32, bold: true, color: C.text1, valign: 'middle', align: 'left' }, text: '' } },
-  { text: { text: 'OptiStock — Soutenance CDA', options: { x: 0.6, y: 7.0, w: 6, h: 0.3, fontSize: 10, color: C.accent5 } } } ],
+  { text: { text: 'OptiStock - Soutenance CDA', options: { x: 0.6, y: 7.0, w: 6, h: 0.3, fontSize: 10, color: C.accent5 } } } ],
   slideNumber: { x: 12.3, y: 7.0, w: 0.6, h: 0.3, fontSize: 10, color: C.accent5 } });
 
 let current = '';
@@ -55,9 +55,9 @@ function stat(s, x, y, w, value, label, color) {
 current = 'Ouverture'; pres.addSection({ title: current });
 let s = slide('TITRE', 'OptiStock', `Bonjour. Je vais vous présenter OptiStock, l'application de pilotage des stocks que j'ai conçue et développée pour mon titre de Concepteur Développeur d'Applications.
 Durée visée : environ 35 minutes de présentation, avec une démonstration, puis les questions.
-Phrase d'accroche : « Une PME qui découvre ses ruptures de stock quand l'atelier s'arrête — c'est le problème que j'ai voulu résoudre. »`);
+Phrase d'accroche : « Une PME qui découvre ses ruptures de stock quand l'atelier s'arrête : c'est le problème que j'ai voulu résoudre. »`);
 s.addText([{ text: 'Pilotage des stocks pour une PME industrielle', options: { breakLine: true } },
-  { text: 'Soutenance — Titre professionnel Concepteur Développeur d\'Applications', options: { fontSize: 16, color: HEX.accent2 } }], { placeholder: 'body' });
+  { text: 'Soutenance : Titre professionnel Concepteur Développeur d\'Applications', options: { fontSize: 16, color: HEX.accent2 } }], { placeholder: 'body' });
 
 // ---------------- 2. Déroulé
 s = slide('CONTENU', 'Déroulé de la présentation', `Annoncer le plan : je suivrai le cycle de vie du projet, du besoin jusqu'à la mise en production, en m'arrêtant sur les choix et les difficultés réelles.
@@ -84,11 +84,11 @@ pb.forEach(([h, b], i) => { const y = 1.45 + i * 1.08; badge(s, i + 1, 0.6, y + 
   s.addText(h, { x: 1.3, y, w: 5.2, h: 0.45, fontSize: 18, bold: true, color: C.text1, isTextBox: true, margin: 0 });
   s.addText(b, { x: 1.3, y: y + 0.45, w: 5.4, h: 0.5, fontSize: 14, color: C.text2, isTextBox: true, margin: 0 }); });
 card(s, 7.3, 1.45, 5.4, 5.25, 'Objectifs du projet', '', { fill: C.background2 });
-s.addText(bullets(['O1 — Stock réel par emplacement, en temps réel', 'O2 — 100 % des opérations tracées', 'O3 — Alerte automatique sous le seuil',
-  'O4 — Cycle de commande fiable, retards visibles', 'O5 — Fournisseurs impliqués via un portail', 'O6 — Droits par rôle, aucune fuite entre fournisseurs']),
+s.addText(bullets(['O1 : Stock réel par emplacement, en temps réel', 'O2 : 100 % des opérations tracées', 'O3 : Alerte automatique sous le seuil',
+  'O4 : Cycle de commande fiable, retards visibles', 'O5 : Fournisseurs impliqués via un portail', 'O6 : Droits par rôle, aucune fuite entre fournisseurs']),
   { x: 7.5, y: 2.15, w: 5.0, h: 4.4, fontSize: 16, color: C.text1, valign: 'top', isTextBox: true });
 
-s = slide('CONTENU', 'Quatre acteurs, quatre périmètres', `Les rôles sont une énumération Java : liste fixe, liée à des règles codées — une table de rôles n'apporterait que de la complexité.
+s = slide('CONTENU', 'Quatre acteurs, quatre périmètres', `Les rôles sont une énumération Java : liste fixe, liée à des règles codées : une table de rôles n'apporterait que de la complexité.
 Le manager hérite des droits de l'employé, l'admin de ceux du manager.
 Point clé pour la suite : le fournisseur est un acteur EXTERNE, c'est ce qui justifie le cloisonnement fort.`);
 const roles = [['Employé', 'Entrées et sorties de stock, consultation du catalogue, des mouvements et du tableau de bord', C.accent1],
@@ -105,7 +105,7 @@ s.addText('Règles de gestion clés : stock jamais négatif · mouvements non mo
 section(2, 'Conception', 'Du wireframe à l\'architecture et aux données', `Deuxième partie : comment j'ai conçu la solution.`);
 
 s = slide('CONTENU', 'Du wireframe à l\'écran final', `Trois niveaux de fidélité, tous dans documentation/maquettage : 8 wireframes annotés (structure), planche de charte + 4 maquettes annotées, prototype HTML cliquable par rôle (ouvrir prototype/index.html pendant l'oral si le jury veut le voir).
-Charte : bleu nuit pour la structure, bleu pour l'action, vert/orange/rouge pour les états — toujours doublés d'un texte (RGAA 3.1).
+Charte : bleu nuit pour la structure, bleu pour l'action, vert/orange/rouge pour les états : toujours doublés d'un texte (RGAA 3.1).
 Accessibilité : contrastes calculés ≥ 4,5:1, lien d'évitement, focus visible, libellés, rôles ARIA pour les messages.`);
 s.addImage(fit(img('maquettage/png/wf-02-tableau-de-bord.png'), 0.6, 1.4, 3.9, 4.6));
 s.addText('1. Wireframe', { x: 0.6, y: 6.1, w: 3.9, h: 0.4, fontSize: 12, color: C.accent5, align: 'center', isTextBox: true });
@@ -134,7 +134,7 @@ cols.forEach(([h, items, col], i) => { const x = 0.6 + i * 4.1;
   s.addText(h, { x: x + 0.85, y: 1.68, w: 2.9, h: 0.5, fontSize: 18, bold: true, color: C.text1, isTextBox: true, margin: 0, valign: 'middle' });
   s.addText(bullets(items), { x: x + 0.25, y: 2.45, w: 3.4, h: 4.0, fontSize: 15, color: C.text1, valign: 'top', isTextBox: true }); });
 
-s = slide('CONTENU', 'Données : Merise et une base par service', `Méthode Merise : dictionnaire, MCD, MLD, MPD — le MPD est le schéma réel extrait par pg_dump.
+s = slide('CONTENU', 'Données : Merise et une base par service', `Méthode Merise : dictionnaire, MCD, MLD, MPD : le MPD est le schéma réel extrait par pg_dump.
 Association STOCKER (N,N porteuse de la quantité) devenue table stock avec contrainte d'unicité (produit, emplacement).
 Pièges SQL évités : USER et ORDER sont réservés -> app_user, purchase_order.
 MongoDB pour l'audit : ajout seul, structure variable (details), aucune route de modification.`);
@@ -149,7 +149,7 @@ s.addText('Liens entre bases = références logiques, vérifiées par appel Feig
 // ---------------- Section 3
 section(3, 'Réalisation', 'Démonstration, composants métier et sécurité', `Troisième partie : la réalisation. Je commence par une démonstration.`);
 
-s = slide('CONTENU', 'Démonstration — parcours en 4 rôles', `DÉMO (6–8 min), avec docker compose déjà lancé et les comptes de démo :
+s = slide('CONTENU', 'Démonstration : parcours en 4 rôles', `DÉMO (6–8 min), avec docker compose déjà lancé et les comptes de démo :
 1. admin : tableau de bord (alertes) → produits (recherche, modification) → référentiels (suppression refusée d'une catégorie utilisée : message 409 lisible).
 2. employe : sortie de stock trop grande refusée, puis sortie valide → mouvement créé.
 3. manager : bouton « Commander » depuis une alerte → commande créée, fournisseur déduit.
@@ -179,11 +179,11 @@ s.addText([
 card(s, 8.3, 1.4, 4.4, 4.6, 'Garanties', '', {});
 s.addText(bullets(['Tout ou rien : @Transactional', 'Stock négatif impossible (400 explicite)', 'Auteur = sujet du JWT', 'Inventaire = nouveau mouvement, historique intact', 'Testé : 10 tests unitaires']),
   { x: 8.45, y: 2.1, w: 4.1, h: 3.8, fontSize: 15, color: C.text1, valign: 'top', isTextBox: true });
-s.addText('« Stock insuffisant pour VM8-042 : disponible 160, demande 999 » — 400', { x: 0.6, y: 6.2, w: 12.1, h: 0.5, fontSize: 14, italic: true, color: C.accent4, isTextBox: true });
+s.addText('« Stock insuffisant pour VM8-042 : disponible 160, demande 999 » : 400', { x: 0.6, y: 6.2, w: 12.1, h: 0.5, fontSize: 14, italic: true, color: C.accent4, isTextBox: true });
 
 s = slide('CONTENU', 'Composant métier : le cycle de vie d\'une commande', `Machine à états déclarative : une EnumMap des transitions autorisées. Toute autre transition → 409 Conflict.
 Modification/annulation uniquement à COMMANDEE (le fournisseur ne s'est pas encore engagé).
-Création : le produit est vérifié dans stock-service par Feign et le fournisseur en est DÉDUIT — on ne fait jamais confiance à un identifiant envoyé par le client.`);
+Création : le produit est vérifié dans stock-service par Feign et le fournisseur en est DÉDUIT : on ne fait jamais confiance à un identifiant envoyé par le client.`);
 s.addImage(fit(img('diagrammes/05-specifications-2.png'), 0.6, 1.35, 5.4, 5.4));
 card(s, 6.4, 1.35, 6.3, 2.55, 'Machine à états', '', {});
 s.addText(bullets(['Transitions autorisées : EnumMap déclarative', 'Saut ou retour arrière : 409 « Transition refusée »', 'Modifiable / annulable seulement à COMMANDEE']),
@@ -242,12 +242,12 @@ const rows = [['Cas', 'Entrée', 'Attendu', 'Obtenu'],
   ['Aucune ligne de stock', 'emplacement 2', '400', '400 « Aucun stock enregistré… »'],
   ['Produit inconnu', 'produit 999', '404', '404 « Produit introuvable : 999 »'],
   ['Quantité nulle', '0', '400 (validation)', '400 « quantity doit être positif »'],
-  ['Sans jeton', '—', '401', '401'], ['Rôle fournisseur', 'jeton FOURNISSEUR', '403', '403, stock inchangé']];
+  ['Sans jeton', '-', '401', '401'], ['Rôle fournisseur', 'jeton FOURNISSEUR', '403', '403, stock inchangé']];
 s.addTable(rows.map((r, i) => r.map(c => ({ text: c, options: i === 0 ? { bold: true, color: HEX.lt1, fill: { color: HEX.dk1 } } : { color: HEX.dk1, fill: { color: i % 2 ? HEX.lt1 : HEX.lt2 } } }))),
   { x: 0.6, y: 1.4, w: 12.1, colW: [2.6, 2.6, 3.2, 3.7], fontSize: 14, fontFace: 'Calibri', border: { type: 'solid', pt: 0.5, color: 'E2E8F0' }, rowH: 0.55, valign: 'middle' });
 s.addText('Tous les cas conformes ✔', { x: 0.6, y: 6.15, w: 12.1, h: 0.5, fontSize: 16, bold: true, color: C.accent3, isTextBox: true });
 
-s = slide('CONTENU', 'Docker, configuration centralisée et CI', `Configuration : chaque service ne connaît que son nom ; config-server lui sert sa configuration depuis le dépôt GitHub OptiStockConfig (SSH) — ou le dossier local en profil native (Docker, CI, secours).
+s = slide('CONTENU', 'Docker, configuration centralisée et CI', `Configuration : chaque service ne connaît que son nom ; config-server lui sert sa configuration depuis le dépôt GitHub OptiStockConfig (SSH) : ou le dossier local en profil native (Docker, CI, secours).
 Docker : Dockerfiles multi-étapes, utilisateur non root, healthchecks ; Compose démarre 11 conteneurs dans l'ordre (healthchecks + depends_on).
 CI GitHub Actions : 9 modules en parallèle (build + 75 tests sur vraies bases), construction des images, E2E sur la pile complète, SonarCloud optionnel.`);
 s.addImage(fit(img('diagrammes/13-deploiement-2.png'), 0.6, 1.35, 12.1, 2.9));

@@ -19,7 +19,7 @@ const chapters = fs.readdirSync(path.join(DOC, 'dossier-projet')).filter(f => f.
   .map(f => path.join(DOC, 'dossier-projet', f));
 const html = path.join(BUILD, 'dossier.html');
 execFileSync('pandoc', [...chapters, '-f', 'markdown+pipe_tables+link_attributes', '-t', 'html5', '-s',
-  '--number-sections', '--metadata', 'title=OptiStock — Dossier de projet CDA', '--highlight-style=tango', '--template', path.join(__dirname, 'dossier-template.html'),
+  '--number-sections', '--metadata', 'title=OptiStock - Dossier de projet CDA', '--highlight-style=tango', '--template', path.join(__dirname, 'dossier-template.html'),
   '--resource-path', path.join(DOC, 'dossier-projet'), '-o', html]);
 let source = fs.readFileSync(html, 'utf8');
 // liens d'images relatifs aux chapitres -> relatifs au dossier build
@@ -50,9 +50,9 @@ async function render(pages) {
     const s = document.createElement('span'); s.textContent = 'QZ' + i + 'QZ ';
     s.style.cssText = 'font-size:2px;color:#fff;'; h.prepend(s); return h.id; }));
   fs.writeFileSync(path.join(BUILD, 'heading-ids.json'), JSON.stringify(ids));
-  await page.pdf({ path: OUT, format: 'A4', printBackground: true, displayHeaderFooter: true,
+  await page.pdf({ path: OUT, format: 'A4', preferCSSPageSize: true, printBackground: true, displayHeaderFooter: true,
     margin: { top: '18mm', bottom: '18mm', left: '17mm', right: '17mm' },
-    headerTemplate: '<div style="width:100%;font-size:7.5px;color:#64748B;padding:0 17mm;display:flex;justify-content:space-between;font-family:Helvetica"><span>OptiStock — Dossier de projet</span><span>Titre professionnel CDA</span></div>',
+    headerTemplate: '<div style="width:100%;font-size:7.5px;color:#64748B;padding:0 17mm;display:flex;justify-content:space-between;font-family:Helvetica"><span>OptiStock - Dossier de projet</span><span>Titre professionnel CDA</span></div>',
     footerTemplate: '<div style="width:100%;font-size:8px;color:#64748B;padding:0 17mm;text-align:right;font-family:Helvetica"><span class="pageNumber"></span> / <span class="totalPages"></span></div>' });
   await browser.close();
 }

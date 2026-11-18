@@ -2,17 +2,17 @@
 
 ## Stratégie
 
-La stratégie suit la **pyramide des tests** : beaucoup de tests unitaires
+La stratégie suit la pyramide des tests : beaucoup de tests unitaires
 rapides sur les règles métier, des tests ciblés sur la sécurité web, quelques
 tests d'intégration (chargement du contexte sur de vraies bases), et un
 parcours de bout en bout dans un vrai navigateur.
 
 ```mermaid
 flowchart TB
-    E2E["<b>Bout en bout</b> — Playwright<br/>1 parcours, 72 vérifications<br/>(4 rôles, toute la pile, vrai navigateur)"]
-    INT["<b>Intégration</b> — @SpringBootTest<br/>9 tests : contexte Spring complet sur PostgreSQL / MongoDB réels"]
-    SEC["<b>Sécurité web</b> — @WebMvcTest + spring-security-test<br/>4 tests : @PreAuthorize réellement appliqué"]
-    UNIT["<b>Unitaires</b> — JUnit 5 + Mockito + AssertJ<br/>62 tests : règles de gestion, cas d'erreur, IDOR"]
+    E2E["<b>Bout en bout</b> : Playwright<br/>1 parcours, 72 vérifications<br/>(4 rôles, toute la pile, vrai navigateur)"]
+    INT["<b>Intégration</b> : @SpringBootTest<br/>9 tests : contexte Spring complet sur PostgreSQL / MongoDB réels"]
+    SEC["<b>Sécurité web</b> : @WebMvcTest + spring-security-test<br/>4 tests : @PreAuthorize réellement appliqué"]
+    UNIT["<b>Unitaires</b> : JUnit 5 + Mockito + AssertJ<br/>62 tests : règles de gestion, cas d'erreur, IDOR"]
     E2E --- INT --- SEC --- UNIT
     style E2E fill:#FEF3C7,stroke:#92400E
     style INT fill:#DBEAFE,stroke:#1E40AF
@@ -22,7 +22,7 @@ flowchart TB
 
 | Niveau | Objectif | Outils | Exécution |
 |---|---|---|---|
-| Unitaire | Vérifier chaque règle de gestion isolément, y compris les cas d'erreur | JUnit 5, Mockito (dépôts et clients Feign simulés), AssertJ | `./mvnw test` — quelques secondes |
+| Unitaire | Vérifier chaque règle de gestion isolément, y compris les cas d'erreur | JUnit 5, Mockito (dépôts et clients Feign simulés), AssertJ | `./mvnw test`, quelques secondes |
 | Sécurité web | Prouver que les annotations de sécurité sont effectivement appliquées par Spring | `@WebMvcTest`, `@WithMockUser`, `@MockitoBean` | `./mvnw test` |
 | Intégration | Vérifier que chaque service démarre avec sa configuration et sa base | `@SpringBootTest` | `./mvnw verify` (CI : conteneurs PostgreSQL et MongoDB) |
 | Bout en bout | Valider les parcours utilisateurs réels, toutes couches confondues | Playwright (Chromium) | `npm test` sur la pile démarrée |
@@ -44,7 +44,7 @@ flowchart TB
 | messaging-service | `MessagingServiceTest` | 9 | Matrice de contacts (RG11) ; message à soi-même refusé ; conversation unique quel que soit l'initiateur ; lecture réservée aux participants |
 | messaging-service | `MessagingContactsTest` | 5 | Contacts proposés par rôle ; exclusion de soi ; marquage « lu » des seuls messages reçus |
 | 9 modules | `*ApplicationTests` | 9 | Démarrage du contexte Spring complet |
-| **Total** | | **75** | **75 réussis, 0 échec** (exécution `./mvnw verify` des 9 modules) |
+| **Total** | | 75 | 75 réussis, 0 échec (exécution `./mvnw verify` des 9 modules) |
 
 ## Exemple de test unitaire
 
@@ -75,7 +75,7 @@ class OrderLifecycleTest {
 }
 ```
 
-Structure **Arrange – Act – Assert**, un comportement par test, noms
+Structure Arrange / Act / Assert (préparer, agir, vérifier), un comportement par test, noms
 explicites (`methode_resultat_condition`). Les dépendances (base, appels
 Feign) sont simulées par Mockito : le test vérifie la règle, pas
 l'infrastructure.
@@ -100,35 +100,35 @@ class ProductControllerSecurityTest {
 ```
 
 Ce test prouve que l'annotation `@PreAuthorize` n'est pas seulement
-présente dans le code, mais **effectivement appliquée** par Spring Security.
+présente dans le code, mais effectivement appliquée par Spring Security.
 
-## Jeu d'essai — fonctionnalité représentative : la sortie de stock
+## Jeu d'essai : la sortie de stock, fonctionnalité représentative
 
-Contexte initial : produit **VM8-042** (« Vis M8 x 40 inox », seuil 50),
-stock de 180 unités à l'emplacement **Entrepôt A** (n°1), aucune ligne à
-l'**Entrepôt B** (n°2). Requêtes envoyées au gateway
-(`http://localhost:8222`) ; résultats **réellement obtenus** lors de
+Contexte initial : produit VM8-042 (« Vis M8 x 40 inox », seuil 50),
+stock de 180 unités à l'emplacement Entrepôt A (n°1), aucune ligne à
+l'Entrepôt B (n°2). Requêtes envoyées au gateway
+(`http://localhost:8222`) ; résultats réellement obtenus lors de
 l'exécution du 17/11/2026.
 
 | N° | Utilisateur | Donnée en entrée | Résultat attendu | Résultat obtenu | Statut |
 |---|---|---|---|---|---|
 | 1 | employe | `POST /api/stocks/exits` produit 1, emplacement 1, quantité 20, motif « Atelier » | 201 ; stock 180 → 160 ; mouvement OUT de 20 par `employe` | 201 ; stock 160 ; mouvement n°10 `OUT`, 20, motif « Atelier » | ✔ |
-| 2 | employe | quantité **999** | 400 « Stock insuffisant » ; stock inchangé | 400 « Stock insuffisant pour VM8-042 : disponible 160, demande 999 » ; stock inchangé (160) | ✔ |
-| 3 | employe | emplacement **2** (aucune ligne de stock) | 400 « Aucun stock enregistré… » | 400 « Aucun stock enregistre pour VM8-042 a cet emplacement » | ✔ |
-| 4 | employe | produit **999** inexistant | 404 « Produit introuvable » | 404 « Produit introuvable : 999 » | ✔ |
-| 5 | employe | quantité **0** | 400 (validation `@Positive`) | 400 « quantity doit etre positif » | ✔ |
+| 2 | employe | quantité 999 | 400 « Stock insuffisant » ; stock inchangé | 400 « Stock insuffisant pour VM8-042 : disponible 160, demande 999 » ; stock inchangé (160) | ✔ |
+| 3 | employe | emplacement 2 (aucune ligne de stock) | 400 « Aucun stock enregistré… » | 400 « Aucun stock enregistre pour VM8-042 a cet emplacement » | ✔ |
+| 4 | employe | produit 999 inexistant | 404 « Produit introuvable » | 404 « Produit introuvable : 999 » | ✔ |
+| 5 | employe | quantité 0 | 400 (validation `@Positive`) | 400 « quantity doit etre positif » | ✔ |
 | 6 | anonyme | sans jeton | 401 | 401 | ✔ |
 | 7 | fournisseur | jeton FOURNISSEUR | 403 (rôle non autorisé) | 403 ; stock final inchangé (160) | ✔ |
 | 8 | employe (interface) | formulaire « Sortie » quantité 500 sur JT-12 (stock 150) | message d'erreur rouge, pas de mouvement | « Stock insuffisant pour JT-12… » affiché | ✔ |
 
-Test de **concurrence** (même jour) : 20 sorties d'une unité envoyées
+Test de concurrence (même jour) : 20 sorties d'une unité envoyées
 simultanément sur la ligne « EC-M8 / Entrepôt A » (stock 12).
 
 | Attendu | Obtenu | Statut |
 |---|---|---|
-| Aucune mise à jour perdue : stock final = 12 − nombre de sorties acceptées ; un mouvement par sortie acceptée ; les autres refusées proprement | 9 réponses 201, 11 réponses 409 ; stock final **3** (= 12 − 9) ; **9** mouvements enregistrés | ✔ |
+| Aucune mise à jour perdue : stock final = 12 − nombre de sorties acceptées ; un mouvement par sortie acceptée ; les autres refusées proprement | 9 réponses 201, 11 réponses 409 ; stock final 3 (= 12 − 9) ; 9 mouvements enregistrés | ✔ |
 
-Jeu d'essai complémentaire — **cycle de vie d'une commande** :
+Jeu d'essai complémentaire : cycle de vie d'une commande.
 
 | N° | Action | Attendu | Obtenu | Statut |
 |---|---|---|---|---|
@@ -157,7 +157,7 @@ parcours de chaque rôle :
 
 **Résultat : 72 / 72 vérifications réussies**, obtenu dans trois
 configurations : pile lancée localement, pile lancée sur bases vides en
-configuration centralisée, et pile complète lancée par **Docker Compose**.
+configuration centralisée, et pile complète lancée par Docker Compose.
 
 ## Anomalies détectées par les tests
 

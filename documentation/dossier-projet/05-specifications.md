@@ -9,12 +9,13 @@
 | Administrateur | Gère les comptes, consulte le journal d'audit, dispose de tous les droits du manager | `ADMIN` |
 | Fournisseur | Partenaire externe : consulte ses produits et ses commandes, met à jour l'expédition | `FOURNISSEUR` |
 
-Les rôles sont une **énumération** (`Role`) portée par le compte utilisateur :
+Les rôles sont une énumération (`Role`) portée par le compte utilisateur :
 la liste est fixe, connue à la compilation et liée à des règles codées ; une
 table de rôles n'aurait apporté que de la complexité.
 
 ## Diagramme de cas d'utilisation
 
+::: paysage
 ```mermaid
 flowchart LR
     E([Employé]) --> UC1[Se connecter] & UC2[Consulter catalogue,<br/>stock, mouvements] & UC3[Entrée / sortie<br/>de stock] & UC11[Messagerie] & UC14[Tableau de bord]
@@ -24,6 +25,7 @@ flowchart LR
     M -. hérite des droits de .-> E
     A -. hérite des droits de .-> M
 ```
+:::
 
 Le manager dispose de tous les droits de l'employé ; l'administrateur de tous
 ceux du manager, plus la gestion des comptes et l'audit.
@@ -56,17 +58,17 @@ tests automatisés (chapitre 12).
 |---|---|
 | RG01 | Un produit appartient à une et une seule catégorie et a un et un seul fournisseur. |
 | RG02 | La référence d'un produit est unique ; le nom d'une catégorie est unique ; l'email d'un fournisseur est unique. |
-| RG03 | Le stock est tenu **par couple (produit, emplacement)** ; le stock total d'un produit est la somme de ses emplacements. |
+| RG03 | Le stock est tenu par couple (produit, emplacement) ; le stock total d'un produit est la somme de ses emplacements. |
 | RG04 | Une quantité de stock ne peut jamais devenir négative. |
-| RG05 | Toute opération de stock crée un **mouvement** (IN, OUT, TRANSFER, ADJUSTMENT) portant l'auteur, la date et le motif ; un mouvement n'est jamais modifié ni supprimé. |
+| RG05 | Toute opération de stock crée un mouvement (IN, OUT, TRANSFER, ADJUSTMENT) portant l'auteur, la date et le motif ; un mouvement n'est jamais modifié ni supprimé. |
 | RG06 | Un produit est « en alerte » lorsque son stock total est strictement inférieur à son seuil minimum. |
 | RG07 | Une commande suit strictement : COMMANDEE → EXPEDIEE → EN_LIVRAISON → LIVREE ; aucun saut ni retour arrière. |
 | RG08 | Une commande n'est modifiable ou annulable qu'au statut COMMANDEE. |
 | RG09 | Le fournisseur d'une commande est celui du produit commandé. |
-| RG10 | Un fournisseur n'accède qu'aux données liées à **son** identifiant fournisseur, lu dans son jeton. |
+| RG10 | Un fournisseur n'accède qu'aux données liées à son identifiant fournisseur, lu dans son jeton. |
 | RG11 | Matrice de messagerie : Employé → Manager ; Manager → Employé, Fournisseur, Admin ; Admin → Manager, Fournisseur ; Fournisseur → Manager, Admin. |
 | RG12 | Une conversation relie exactement deux utilisateurs et est unique pour ce couple. |
-| RG13 | Seul un compte au rôle FOURNISSEUR peut — et doit — être lié à un fournisseur. |
+| RG13 | Seul un compte au rôle FOURNISSEUR peut et doit être lié à un fournisseur. |
 | RG14 | Un administrateur ne peut ni supprimer ni désactiver son propre compte. |
 | RG15 | Un élément de référentiel encore utilisé ne peut pas être supprimé. |
 
@@ -74,18 +76,18 @@ tests automatisés (chapitre 12).
 
 | Fonction | Employé | Manager | Admin | Fournisseur |
 |---|:---:|:---:|:---:|:---:|
-| Tableau de bord | ✔ | ✔ | ✔ | — |
-| Consulter produits, stock, référentiels | ✔ | ✔ | ✔ | — |
-| Entrée / sortie de stock | ✔ | ✔ | ✔ | — |
-| Transfert / inventaire | — | ✔ | ✔ | — |
-| Créer / modifier / supprimer produits et référentiels | — | ✔ | ✔ | — |
+| Tableau de bord | ✔ | ✔ | ✔ | - |
+| Consulter produits, stock, référentiels | ✔ | ✔ | ✔ | - |
+| Entrée / sortie de stock | ✔ | ✔ | ✔ | - |
+| Transfert / inventaire | - | ✔ | ✔ | - |
+| Créer / modifier / supprimer produits et référentiels | - | ✔ | ✔ | - |
 | Historique des mouvements | ✔ | ✔ | ✔ | ses produits |
-| Commandes : liste complète, création, modification, annulation | — | ✔ | ✔ | — |
-| Commandes : les siennes, avancement du statut | — | ✔ | ✔ | ✔ |
+| Commandes : liste complète, création, modification, annulation | - | ✔ | ✔ | - |
+| Commandes : les siennes, avancement du statut | - | ✔ | ✔ | ✔ |
 | Portail fournisseur | lecture | ✔ + demande | ✔ + demande | le sien |
 | Messagerie | selon RG11 | selon RG11 | selon RG11 | selon RG11 |
-| Gestion des comptes | — | — | ✔ | — |
-| Journal d'audit | — | — | ✔ | — |
+| Gestion des comptes | - | - | ✔ | - |
+| Journal d'audit | - | - | ✔ | - |
 
 ## Cycle de vie d'une commande
 
@@ -104,4 +106,4 @@ stateDiagram-v2
 ```
 
 Toute autre transition (par exemple EXPEDIEE → LIVREE) est refusée avec le
-code HTTP **409 Conflict** et le message « Transition refusée : EXPEDIEE → LIVREE ».
+code HTTP 409 Conflict et le message « Transition refusée : EXPEDIEE → LIVREE ».

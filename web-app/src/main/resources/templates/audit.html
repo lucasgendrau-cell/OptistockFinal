@@ -6,7 +6,7 @@
   <div th:replace="~{fragments/sidebar :: sidebar('audit')}"></div>
   <main id="main-content">
     <header class="screen-head">
-      <div><h1>Journal d'audit</h1><p class="subtle">Actions sensibles enregistrées dans MongoDB (300 plus récentes) — lecture seule</p></div>
+      <div><h1>Journal d'audit</h1><p class="subtle">Actions sensibles enregistrées dans MongoDB (300 plus récentes) - lecture seule</p></div>
     </header>
     <form method="get" th:action="@{/admin/audit}" class="toolbar" role="search">
       <label>Utilisateur<input type="search" name="username" th:value="${username}"/></label>

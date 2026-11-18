@@ -9,7 +9,7 @@
       <div><h1>Portail fournisseur</h1>
         <p class="subtle" th:if="${supplierId != null}">
           <span th:text="${supplierName != null} ? ${supplierName} : 'Fournisseur n°' + ${supplierId}">Fournisseur</span>
-          — accès restreint aux données de ce fournisseur</p></div>
+          - accès restreint aux données de ce fournisseur</p></div>
     </header>
 
     <div th:replace="~{fragments/flash :: flash}"></div>

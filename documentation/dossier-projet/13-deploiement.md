@@ -23,7 +23,7 @@ flowchart LR
     S3[...] --> CS
 ```
 
-Le config-server ne « pousse » rien : chaque service **tire** sa
+Le config-server ne « pousse » rien : chaque service tire sa
 configuration au démarrage. Le dépôt contient les ports, les URL de base,
 l'adresse d'Eureka et le secret JWT sous forme d'expressions
 `${VARIABLE:valeur_par_défaut}`. Avantages :
@@ -108,10 +108,11 @@ accessibles que par le réseau interne Docker.
 
 **Vérification réalisée :** la pile complète a été lancée par Compose sur
 des bases vides : 11 conteneurs démarrés, 7 applications enregistrées dans
-Eureka, **72/72 vérifications E2E réussies**.
+Eureka, 72/72 vérifications E2E réussies.
 
 ## Intégration continue (GitHub Actions)
 
+::: paysage
 ```mermaid
 flowchart LR
     P[push / pull request] --> B
@@ -122,13 +123,14 @@ flowchart LR
     D --> E[e2e<br/>docker compose up --build<br/>attente des healthchecks<br/>Playwright 72 vérifications<br/>captures en artefact]
     B --> S[sonar-analysis × 9<br/>si SONAR_ORGANIZATION défini]
 ```
+:::
 
 | Job | Rôle | Échec si… |
 |---|---|---|
 | build-and-test | Matrice des 9 modules : compile et exécute les tests sur de vraies bases | un test échoue ou ne compile pas |
 | docker-build | Construit chaque image | un Dockerfile est cassé |
 | e2e | Lance toute la pile et rejoue le parcours utilisateur | une fonctionnalité est régressée |
-| sonar-analysis | Analyse statique (qualité, sécurité, couverture) | la « quality gate » SonarCloud échoue |
+| sonar-analysis | Analyse statique (qualité, sécurité, couverture) | le seuil de qualité SonarCloud (quality gate) n'est pas atteint |
 
 Cette chaîne matérialise la démarche DevOps : **chaque modification est
 automatiquement compilée, testée, empaquetée et validée fonctionnellement**

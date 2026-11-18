@@ -2,14 +2,14 @@
 
 ## Démarche
 
-La modélisation suit la méthode **Merise** : dictionnaire de données, puis
-**MCD** (modèle conceptuel, indépendant de toute technique), **MLD** (modèle
-logique relationnel) et enfin **MPD** (modèle physique, le script SQL réel).
+La modélisation suit la méthode Merise : dictionnaire de données, puis
+**MCD** (modèle conceptuel, indépendant de toute technique), MLD (modèle
+logique relationnel) et enfin MPD (modèle physique, le script SQL réel).
 
 L'architecture microservices impose une contrainte forte : **une base par
-service** (principe *database per service*). Le modèle global est donc
+service** (principe « une base par service », en anglais *database per service*). Le modèle global est donc
 découpé en quatre bases PostgreSQL et une base MongoDB, et les liens entre
-bases sont des **références logiques** sans clé étrangère physique.
+bases sont des références logiques sans clé étrangère physique.
 
 | Base | Service propriétaire | Tables / collections |
 |---|---|---|
@@ -26,10 +26,10 @@ bases sont des **références logiques** sans clé étrangère physique.
 | reference | Référence interne du produit | Alphanumérique | 255 | Obligatoire, unique | Produit |
 | name (produit) | Désignation | Alphanumérique | 255 | Obligatoire | Produit |
 | price | Prix unitaire HT | Décimal | 38,2 | Obligatoire, ≥ 0 | Produit |
-| minimum_quantity | Seuil d'alerte | Entier | — | Obligatoire, ≥ 0 | Produit |
-| quantity (stock) | Quantité à un emplacement | Entier | — | Obligatoire, ≥ 0 (RG04) | Stock |
+| minimum_quantity | Seuil d'alerte | Entier | - | Obligatoire, ≥ 0 | Produit |
+| quantity (stock) | Quantité à un emplacement | Entier | - | Obligatoire, ≥ 0 (RG04) | Stock |
 | type | Type de mouvement | Énumération | IN, OUT, TRANSFER, ADJUSTMENT | Obligatoire | Mouvement |
-| movement_date | Date et heure du mouvement | Horodatage | — | Obligatoire | Mouvement |
+| movement_date | Date et heure du mouvement | Horodatage | - | Obligatoire | Mouvement |
 | username | Auteur du mouvement | Alphanumérique | 255 | Obligatoire | Mouvement |
 | status | Statut de commande | Énumération | COMMANDEE, EXPEDIEE, EN_LIVRAISON, LIVREE | Obligatoire | Commande |
 | email | Adresse de contact | Alphanumérique | 255 | Obligatoire, unique | Utilisateur, Fournisseur |
@@ -37,7 +37,7 @@ bases sont des **références logiques** sans clé étrangère physique.
 | role | Rôle applicatif | Énumération | EMPLOYE, MANAGER, ADMIN, FOURNISSEUR | Obligatoire | Utilisateur |
 | content | Texte d'un message | Alphanumérique | 2000 | Obligatoire | Message |
 
-## MCD — stock_db (cœur métier)
+## MCD de stock_db (cœur métier)
 
 ```mermaid
 flowchart LR
@@ -58,17 +58,17 @@ flowchart LR
 
 Lecture des cardinalités :
 
-- un produit **appartient** à une et une seule catégorie (1,1) ; une
+- un produit appartient à une et une seule catégorie (1,1) ; une
   catégorie regroupe zéro à plusieurs produits (0,N) ;
-- un produit est **fourni** par un et un seul fournisseur (1,1) ; un
+- un produit est fourni par un et un seul fournisseur (1,1) ; un
   fournisseur fournit zéro à plusieurs produits (0,N) ;
-- un produit est **stocké** dans zéro à plusieurs emplacements, un
+- un produit est stocké dans zéro à plusieurs emplacements, un
   emplacement stocke zéro à plusieurs produits : association porteuse de la
-  donnée **quantité** (0,N – 0,N) ;
-- un mouvement **concerne** un et un seul produit ; un produit a zéro à
+  donnée quantité (0,N des deux côtés) ;
+- un mouvement concerne un et un seul produit ; un produit a zéro à
   plusieurs mouvements.
 
-## MCD — autres bases
+## MCD des autres bases
 
 ```mermaid
 flowchart LR
@@ -84,6 +84,7 @@ flowchart LR
       CONT(("CONTENIR"))
       ME ---|"1,1"| CONT ---|"0,N"| CO
     end
+    auth_db ~~~ order_db ~~~ messaging_db
 ```
 
 ## MLD (notation relationnelle)
@@ -92,21 +93,21 @@ Clés primaires soulignées dans le texte par `PK`, clés étrangères par `#`.
 
 **stock_db**
 
-- `category` (**id** PK, name UNIQUE)
-- `supplier` (**id** PK, name, email UNIQUE, phone, address)
-- `location` (**id** PK, name, description)
-- `product` (**id** PK, reference UNIQUE, name, description, price, minimum_quantity, #category_id, #supplier_id)
-- `stock` (**id** PK, quantity, #product_id, #location_id) — UNIQUE (product_id, location_id)
-- `movement` (**id** PK, type, quantity, movement_date, reason, username, #product_id)
+- `category` (id PK, name UNIQUE)
+- `supplier` (id PK, name, email UNIQUE, phone, address)
+- `location` (id PK, name, description)
+- `product` (id PK, reference UNIQUE, name, description, price, minimum_quantity, #category_id, #supplier_id)
+- `stock` (id PK, quantity, #product_id, #location_id), avec une contrainte UNIQUE (product_id, location_id)
+- `movement` (id PK, type, quantity, movement_date, reason, username, #product_id)
 
-**auth_db** — `app_user` (**id** PK, username UNIQUE, email UNIQUE, password, enabled, role, fournisseur_ref_id)
+**auth_db** : `app_user` (id PK, username UNIQUE, email UNIQUE, password, enabled, role, fournisseur_ref_id)
 
-**order_db** — `purchase_order` (**id** PK, status, quantity, order_date, shipped_date, expected_delivery_date, actual_delivery_date, product_id, supplier_id)
+**order_db** : `purchase_order` (id PK, status, quantity, order_date, shipped_date, expected_delivery_date, actual_delivery_date, product_id, supplier_id)
 
 **messaging_db**
 
-- `conversation` (**id** PK, user1_username, user2_username, created_at) — UNIQUE (user1_username, user2_username)
-- `message` (**id** PK, content, sent_at, read, sender_username, #conversation_id)
+- `conversation` (id PK, user1_username, user2_username, created_at), avec une contrainte UNIQUE (user1_username, user2_username)
+- `message` (id PK, content, sent_at, read, sender_username, #conversation_id)
 
 L'association STOCKER (N,N porteuse de données) devient la table `stock` ;
 on lui a donné une clé technique `id` plutôt qu'une clé composée, avec une
@@ -150,7 +151,7 @@ erDiagram
       bigint product_id FK }
 ```
 
-## MPD — script physique
+## MPD : script physique
 
 Le schéma physique est généré par Hibernate à partir des entités JPA, puis
 extrait de la base réelle par `pg_dump --schema-only` (fichier complet :
@@ -212,7 +213,7 @@ l'énumération, même en cas d'écriture SQL directe.
 ## Accès aux données SQL : Spring Data JPA
 
 Les repositories sont des interfaces ; Spring Data génère l'implémentation
-à partir du **nom des méthodes** :
+à partir du nom des méthodes :
 
 ```java
 public interface MovementRepository extends JpaRepository<Movement, Long> {
@@ -227,13 +228,13 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 }
 ```
 
-Les requêtes générées sont **paramétrées** (requêtes préparées JDBC) : aucune
+Les requêtes générées sont paramétrées (requêtes préparées JDBC) : aucune
 concaténation de chaînes, donc pas d'injection SQL possible par ces
 méthodes.
 
-Les opérations qui modifient plusieurs lignes sont **transactionnelles**
+Les opérations qui modifient plusieurs lignes sont transactionnelles
 (`@Transactional`) : un transfert débite l'emplacement source, crédite la
-destination et crée le mouvement **dans une seule transaction** — en cas
+destination et crée le mouvement dans une seule transaction : en cas
 d'erreur, tout est annulé.
 
 ## Base NoSQL : le journal d'audit (MongoDB)
@@ -274,5 +275,5 @@ public interface AuditLogRepository extends MongoRepository<AuditLog, String> {
 }
 ```
 
-L'API d'audit n'expose **aucune** route de modification ni de suppression :
+L'API d'audit n'expose aucune route de modification ni de suppression :
 l'immuabilité est garantie par conception.

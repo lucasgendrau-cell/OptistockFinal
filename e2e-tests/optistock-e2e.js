@@ -101,19 +101,19 @@ async function visit(page, path, shot) {
   // Stock : entree, sortie, transfert, inventaire
   await visit(p, '/stock');
   const sel = (form, name, label) => p.selectOption(`form[action="/stock/${form}"] select[name=${name}]`, { label });
-  await sel('entries', 'productId', 'JT-12 — Joint torique 12mm'); await p.fill('form[action="/stock/entries"] input[name=quantity]', '150');
+  await sel('entries', 'productId', 'JT-12 - Joint torique 12mm'); await p.fill('form[action="/stock/entries"] input[name=quantity]', '150');
   await Promise.all([p.waitForNavigation(), p.click('form[action="/stock/entries"] button')]);
   check((await flash(p)).ok.includes('Entrée'), 'entree de stock');
-  await sel('exits', 'productId', 'JT-12 — Joint torique 12mm'); await p.fill('form[action="/stock/exits"] input[name=quantity]', '500');
+  await sel('exits', 'productId', 'JT-12 - Joint torique 12mm'); await p.fill('form[action="/stock/exits"] input[name=quantity]', '500');
   await Promise.all([p.waitForNavigation(), p.click('form[action="/stock/exits"] button')]);
   check((await flash(p)).ko.includes('insuffisant'), 'sortie > stock -> refusee');
-  await sel('exits', 'productId', 'JT-12 — Joint torique 12mm'); await p.fill('form[action="/stock/exits"] input[name=quantity]', '20');
+  await sel('exits', 'productId', 'JT-12 - Joint torique 12mm'); await p.fill('form[action="/stock/exits"] input[name=quantity]', '20');
   await Promise.all([p.waitForNavigation(), p.click('form[action="/stock/exits"] button')]);
   check((await flash(p)).ok.includes('Sortie'), 'sortie de stock');
-  await sel('transfers', 'productId', 'JT-12 — Joint torique 12mm'); await p.fill('form[action="/stock/transfers"] input[name=quantity]', '30');
+  await sel('transfers', 'productId', 'JT-12 - Joint torique 12mm'); await p.fill('form[action="/stock/transfers"] input[name=quantity]', '30');
   await Promise.all([p.waitForNavigation(), p.click('form[action="/stock/transfers"] button')]);
   check((await flash(p)).ok.includes('Transfert'), 'transfert');
-  await sel('adjustments', 'productId', 'EC-M8 — Ecrou M8 inox'); await p.fill('form[action="/stock/adjustments"] input[name=newQuantity]', '12');
+  await sel('adjustments', 'productId', 'EC-M8 - Ecrou M8 inox'); await p.fill('form[action="/stock/adjustments"] input[name=newQuantity]', '12');
   await Promise.all([p.waitForNavigation(), p.click('form[action="/stock/adjustments"] button')]);
   check((await flash(p)).ok.includes('Inventaire'), 'inventaire');
   await p.screenshot({ path: SHOTS + '04-stock.png', fullPage: true });

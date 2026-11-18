@@ -22,17 +22,17 @@ C'est sans doute la partie du projet où l'apprentissage a été le plus fort.
 - **Solutions** : route ajoutée ; `/error` ouvert dans toutes les chaînes de
   sécurité ; auth-service doté d'un `JwtDecoder` ; la web-app distingue
   désormais 401 (session expirée, cookie supprimé, message), 403, 404 et 5xx
-  et **journalise** l'URL en erreur.
+  et journalise l'URL en erreur.
 - **Leçon** : un mécanisme de gestion d'erreur trop « gentil » masque les
   bugs. Une erreur doit être visible pour le développeur.
 
 ## 2. La page Commandes ne fonctionnait jamais
 
 - **Symptôme** : impossible de créer ou de lister des commandes.
-- **Diagnostic** : journal d'order-service au démarrage — échec de
+- **Diagnostic** : journal d'order-service au démarrage : échec de
   `create table order (...)`.
 - **Cause** : l'entité s'appelle `Order` ; sans annotation, Hibernate crée
-  une table `order`, **mot réservé SQL** (`ORDER BY`). Le même piège avait
+  une table `order`, mot réservé SQL (`ORDER BY`). Le même piège avait
   été évité pour `User` (table `app_user`), mais pas ici.
 - **Solution** : `@Table(name = "purchase_order")`.
 
@@ -62,8 +62,8 @@ C'est sans doute la partie du projet où l'apprentissage a été le plus fort.
 
 - **Symptôme** : `package org.springframework.boot.test.autoconfigure.web.servlet does not exist`.
 - **Causes** : (a) dans plusieurs `pom.xml`, les dépendances de test
-  avaient été collées dans `<dependencyManagement>` — qui ne fait que
-  *déclarer des versions* — au lieu de `<dependencies>` : elles n'étaient
+  avaient été collées dans `<dependencyManagement>` (qui ne fait que
+  *déclarer des versions*) au lieu de `<dependencies>` : elles n'étaient
   donc jamais ajoutées ; (b) Spring Boot 4 a déplacé `@WebMvcTest` et
   sorti l'intégration MockMvc/Spring Security dans un starter dédié.
 - **Solution** : correction des poms, nouveau paquet

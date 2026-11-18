@@ -1,9 +1,8 @@
 # Annexes
 
-## Annexe A — Référence complète de l'API REST
+## Annexe A : Référence complète de l'API REST
 
 Toutes les routes sont accessibles par le gateway `http://localhost:8222`. Sauf la connexion, chaque appel exige l'en-tête `Authorization: Bearer <JWT>`. Tableau généré automatiquement à partir des annotations des contrôleurs.
-
 
 ### auth-service
 
@@ -109,7 +108,7 @@ TOKEN=$(curl -s -X POST http://localhost:8222/api/auth/login \
 curl http://localhost:8222/api/products -H "Authorization: Bearer $TOKEN"
 ```
 
-## Annexe B — Schéma physique complet (PostgreSQL)
+## Annexe B : Schéma physique complet (PostgreSQL)
 
 Extrait de la base réelle par `pg_dump --schema-only`.
 
@@ -227,7 +226,7 @@ ALTER TABLE conversation ADD CONSTRAINT uknjlp1q8uy2ceee6hh2up59spo UNIQUE (user
 ALTER TABLE message ADD CONSTRAINT fk6yskk3hxw5sklwgi25y6d5u1l FOREIGN KEY (conversation_id) REFERENCES conversation(id);
 ```
 
-## Annexe C — Arborescence du dépôt
+## Annexe C : Arborescence du dépôt
 
 ```
 OptistockFinal/
@@ -251,7 +250,7 @@ OptistockFinal/
 
 Chaque service suit la même organisation : `controller/`, `service/`, `repository/`, `model/`, `dto/`, `exception/`, `security/`, `client/` (Feign), `config/`.
 
-## Annexe D — Configuration centralisée (extrait)
+## Annexe D : Configuration centralisée (extrait)
 
 ```yaml
 # =====================================================================
@@ -320,7 +319,7 @@ optistock:
     demo-data: ${DEMO_DATA:true}
 ```
 
-## Annexe E — Glossaire
+## Annexe E : Glossaire
 
 | Terme | Définition |
 |---|---|

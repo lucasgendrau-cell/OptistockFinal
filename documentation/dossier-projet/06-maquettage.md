@@ -8,11 +8,11 @@ dans `documentation/maquettage/` :
 
 | Étape | Objectif | Livrable | Fichier |
 |---|---|---|---|
-| 1. Wireframes | Valider la **structure** de chaque écran et le contenu, sans style : zones, champs, actions, règles d'affichage | 8 écrans annotés en niveaux de gris | `maquettage/wireframes.html` |
-| 2. Maquettes | Appliquer la **charte** (couleurs, typographie, composants) et justifier chaque choix d'ergonomie | Planche de charte + 4 écrans annotés | `maquettage/maquettes.html` |
-| 3. Prototype | Tester les **parcours** en cliquant, selon le rôle, avant de développer | Prototype HTML navigable (données fictives, aucune installation) | `maquettage/prototype/index.html` |
+| 1. Wireframes | Valider la structure de chaque écran et le contenu, sans style : zones, champs, actions, règles d'affichage | 8 écrans annotés en niveaux de gris | `maquettage/wireframes.html` |
+| 2. Maquettes | Appliquer la charte (couleurs, typographie, composants) et justifier chaque choix d'ergonomie | Planche de charte + 4 écrans annotés | `maquettage/maquettes.html` |
+| 3. Prototype | Tester les parcours en cliquant, selon le rôle, avant de développer | Prototype HTML navigable (données fictives, aucune installation) | `maquettage/prototype/index.html` |
 
-Le principe retenu dès les wireframes : **une page par grande fonction**, une
+Le principe retenu dès les wireframes : une page par grande fonction, une
 barre de navigation latérale dont le contenu dépend du rôle, les actions
 d'écriture visibles uniquement pour les rôles autorisés.
 
@@ -23,21 +23,25 @@ croix pour les zones) : ils servent à discuter du contenu et de la
 disposition sans se laisser distraire par l'esthétique. Les post-it jaunes
 notent les règles de gestion qui conditionnent l'affichage.
 
-![Wireframe — connexion](../maquettage/png/wf-01-connexion.png)
+::: paysage
 
-![Wireframe — tableau de bord : six indicateurs, alertes de stock avec raccourci « Commander », derniers mouvements](../maquettage/png/wf-02-tableau-de-bord.png)
+![Wireframe : connexion](../maquettage/png/wf-01-connexion.png)
 
-![Wireframe — produits : création repliable, recherche, filtre, tableau avec actions](../maquettage/png/wf-03-produits.png)
+![Wireframe : tableau de bord : six indicateurs, alertes de stock avec raccourci « Commander », derniers mouvements](../maquettage/png/wf-02-tableau-de-bord.png)
 
-![Wireframe — stock : quatre opérations et état par emplacement](../maquettage/png/wf-04-stock.png)
+![Wireframe : produits : création repliable, recherche, filtre, tableau avec actions](../maquettage/png/wf-03-produits.png)
 
-![Wireframe — commandes : création, filtre par statut, actions selon le statut](../maquettage/png/wf-05-commandes.png)
+![Wireframe : stock : quatre opérations et état par emplacement](../maquettage/png/wf-04-stock.png)
 
-![Wireframe — messagerie : conversations, fil, réponse, nouveau message](../maquettage/png/wf-06-messagerie.png)
+![Wireframe : commandes : création, filtre par statut, actions selon le statut](../maquettage/png/wf-05-commandes.png)
 
-![Wireframe — portail fournisseur : menu réduit, données cloisonnées](../maquettage/png/wf-07-portail-fournisseur.png)
+![Wireframe : messagerie : conversations, fil, réponse, nouveau message](../maquettage/png/wf-06-messagerie.png)
 
-![Wireframe — administration des comptes](../maquettage/png/wf-08-administration-comptes.png)
+![Wireframe : portail fournisseur : menu réduit, données cloisonnées](../maquettage/png/wf-07-portail-fournisseur.png)
+
+![Wireframe : administration des comptes](../maquettage/png/wf-08-administration-comptes.png)
+
+:::
 
 ## Maquettes
 
@@ -46,15 +50,19 @@ réutilisables ; elle a ensuite été transcrite telle quelle dans la feuille de
 style `app.css`. Les maquettes annotées justifient les choix d'ergonomie
 écran par écran.
 
+::: paysage
+
 ![Planche de charte graphique : couleurs, typographie, composants, règles](../maquettage/png/mq-01-charte.png)
 
-![Maquette annotée — tableau de bord](../maquettage/png/mq-02-tableau-de-bord.png)
+![Maquette annotée : tableau de bord](../maquettage/png/mq-02-tableau-de-bord.png)
 
-![Maquette annotée — produits](../maquettage/png/mq-03-produits.png)
+![Maquette annotée : produits](../maquettage/png/mq-03-produits.png)
 
-![Maquette annotée — commandes](../maquettage/png/mq-04-commandes.png)
+![Maquette annotée : commandes](../maquettage/png/mq-04-commandes.png)
 
-![Maquette annotée — portail fournisseur](../maquettage/png/mq-05-portail-fournisseur.png)
+![Maquette annotée : portail fournisseur](../maquettage/png/mq-05-portail-fournisseur.png)
+
+:::
 
 ## Prototype
 
@@ -71,6 +79,7 @@ des données fictives :
 - il a servi à valider les parcours principaux avant d'écrire le code :
   *alerte → commande*, *produit → modification*, *fournisseur → expédition*.
 
+::: paysage
 ```mermaid
 flowchart LR
     L[Connexion] -->|manager / admin| D[Tableau de bord]
@@ -82,10 +91,15 @@ flowchart LR
     D -->|admin| A[Comptes]
     PF --> CF[Mes commandes] -->|Marquer expédiée| CF
 ```
+:::
 
-![Prototype — écran de connexion (choix du rôle)](../maquettage/png/proto-login.png)
+::: paysage
 
-![Prototype — commandes vues par le fournisseur : ses commandes seulement, sans création ni annulation](../maquettage/png/proto-fournisseur-commandes.png)
+![Prototype : écran de connexion (choix du rôle)](../maquettage/png/proto-login.png)
+
+![Prototype : commandes vues par le fournisseur : ses commandes seulement, sans création ni annulation](../maquettage/png/proto-fournisseur-commandes.png)
+
+:::
 
 ### Du prototype à l'application
 
@@ -96,7 +110,7 @@ Le développement a repris la structure et les composants du prototype. Les
 |---|---|---|
 | 9 écrans (connexion, tableau de bord, produits, modification, stock, commandes, messagerie, portail, comptes) | 17 écrans : ajout de Mouvements, Référentiels, Journal d'audit et des formulaires de modification | Couvrir le CRUD complet et la traçabilité |
 | Suppression immédiate | Confirmation avant toute suppression (`data-confirm`) | Éviter les suppressions accidentelles |
-| Messagerie : réponse dans le fil seulement | Ajout de « Nouveau message » avec la liste des **seuls contacts autorisés** | Règle RG11 visible dans l'interface |
+| Messagerie : réponse dans le fil seulement | Ajout de « Nouveau message » avec la liste des seuls contacts autorisés | Règle RG11 visible dans l'interface |
 | Actions toujours « réussies » | Messages d'erreur renvoyés par le serveur (« Stock insuffisant… », « Transition refusée… ») | Retour clair à l'utilisateur |
 | Recherche et filtres décoratifs | Recherche et filtres fonctionnels (produits, mouvements, commandes, audit) | Usage réel avec des centaines de lignes |
 
@@ -110,11 +124,13 @@ Le développement a repris la structure et les composants du prototype. Les
 | Typographie | Police système (`system-ui`) + police à chasse fixe pour les références et quantités | Lisibilité, alignement des chiffres, aucun téléchargement de police |
 | Densité | Tableaux compacts | Usage métier : beaucoup de lignes à parcourir |
 
-Les couleurs ne portent **jamais seules** l'information : chaque pastille de
+Les couleurs ne portent jamais seules l'information : chaque pastille de
 couleur est accompagnée d'un texte (« Entrée », « Sortie », « En retard »…),
 conformément au critère RGAA 3.1.
 
 ## Écrans réalisés
+
+::: paysage
 
 ![Écran de connexion](../captures/login.png)
 
@@ -148,6 +164,8 @@ passe faux ou un compte désactivé (pas d'indice pour un attaquant).
 
 ![Journal d'audit (MongoDB), filtrable par utilisateur et par action](../captures/admin-audit.png)
 
+:::
+
 ## Adaptation aux petits écrans
 
 En dessous de 900 pixels de large, la barre latérale devient une barre de
@@ -167,13 +185,13 @@ Mesures mises en œuvre dans les gabarits Thymeleaf et la feuille de style :
 | 3.2 Contrastes | Ratios ≥ 4,5:1 pour le texte (ex. texte `#334155` sur blanc : 10,35:1) ; bordures de champs `#64748B` (4,76:1) |
 | 5.6 / 5.7 Tableaux | En-têtes `<th scope="col">`, légende masquée `<caption class="sr-only">` |
 | 7.1 Scripts | JavaScript non obligatoire : les formulaires fonctionnent sans ; confirmation par `data-confirm` |
-| 8.3 / 8.5 / 8.6 | Langue `lang="fr"`, titre de page unique par écran (« OptiStock — Produits ») |
+| 8.3 / 8.5 / 8.6 | Langue `lang="fr"`, titre de page unique par écran (« OptiStock - Produits ») |
 | 10.7 Focus visible | Contour orange de 3 px sur `:focus-visible` |
 | 11.1 / 11.2 Formulaires | Chaque champ a une étiquette `<label>` explicite ; `autocomplete` sur la connexion |
-| 12.6 / 12.7 Navigation | Landmarks (`<main>`, `<nav aria-label>`), **lien d'évitement** « Aller au contenu principal » |
+| 12.6 / 12.7 Navigation | Landmarks (`<main>`, `<nav aria-label>`), lien d'évitement « Aller au contenu principal » |
 | 12.8 Ordre de tabulation | Ordre du DOM respecté, aucun `tabindex` positif |
 | 7.5 Messages de statut | Messages de succès `role="status"`, erreurs `role="alert"` (lus par les lecteurs d'écran) |
 | 13.9 Contenu consultable | Mise en page fluide jusqu'à 390 px de large |
 
-Cette revue est une **auto-évaluation outillée** et non un audit RGAA
+Cette revue est une auto-évaluation outillée et non un audit RGAA
 certifié ; la déclaration détaillée figure dans `documentation/RGAA-DECLARATION.md`.

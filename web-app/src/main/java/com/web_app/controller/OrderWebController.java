@@ -152,7 +152,7 @@ public class OrderWebController {
 
     private static Map<Long, String> labels(List<ProductView> products) {
         return products.stream().collect(Collectors.toMap(ProductView::id,
-                p -> p.reference() + " — " + p.name(), (a, b) -> a, java.util.LinkedHashMap::new));
+                p -> p.reference() + " - " + p.name(), (a, b) -> a, java.util.LinkedHashMap::new));
     }
 
 }

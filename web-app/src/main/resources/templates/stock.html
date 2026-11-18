@@ -6,13 +6,13 @@
   <div th:replace="~{fragments/sidebar :: sidebar('stock')}"></div>
   <main id="main-content" th:with="canManage=${currentRole == 'MANAGER' or currentRole == 'ADMIN'}">
     <header class="screen-head">
-      <div><h1>Stock</h1><p class="subtle">État par emplacement et opérations — chaque opération génère un mouvement tracé</p></div>
+      <div><h1>Stock</h1><p class="subtle">État par emplacement et opérations - chaque opération génère un mouvement tracé</p></div>
     </header>
 
     <div th:replace="~{fragments/flash :: flash}"></div>
 
     <p class="alert alert-info" th:if="${#lists.isEmpty(products) or #lists.isEmpty(locations)}">
-      Il faut au moins un produit et un emplacement — voir <a href="/products">Produits</a> et <a href="/referentiels">Référentiels</a>.
+      Il faut au moins un produit et un emplacement - voir <a href="/products">Produits</a> et <a href="/referentiels">Référentiels</a>.
     </p>
 
     <div class="grid-2">
@@ -21,7 +21,7 @@
         <form th:action="@{/stock/entries}" method="post" class="form-grid">
           <label class="full">Produit
             <select name="productId" required="required">
-              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' - ' + ${p.name()}"></option>
             </select></label>
           <label>Emplacement
             <select name="locationId" required="required">
@@ -38,7 +38,7 @@
         <form th:action="@{/stock/exits}" method="post" class="form-grid">
           <label class="full">Produit
             <select name="productId" required="required">
-              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' - ' + ${p.name()}"></option>
             </select></label>
           <label>Emplacement
             <select name="locationId" required="required">
@@ -56,7 +56,7 @@
         <form th:action="@{/stock/transfers}" method="post" class="form-grid">
           <label class="full">Produit
             <select name="productId" required="required">
-              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' - ' + ${p.name()}"></option>
             </select></label>
           <label>De
             <select name="fromLocationId" required="required">
@@ -76,7 +76,7 @@
         <form th:action="@{/stock/adjustments}" method="post" class="form-grid">
           <label class="full">Produit
             <select name="productId" required="required">
-              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' — ' + ${p.name()}"></option>
+              <option th:each="p : ${products}" th:value="${p.id()}" th:text="${p.reference()} + ' - ' + ${p.name()}"></option>
             </select></label>
           <label>Emplacement
             <select name="locationId" required="required">

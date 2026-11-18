@@ -4,7 +4,7 @@
 
 La sécurité a été traitée selon trois principes :
 
-1. **Défense en profondeur** : le gateway valide le jeton, **puis** chaque
+1. **Défense en profondeur** : le gateway valide le jeton, puis chaque
    service le revalide et applique ses propres règles ; la web-app vérifie
    aussi les rôles. Contourner une couche ne suffit pas.
 2. **Moindre privilège** : chaque rôle n'a accès qu'au strict nécessaire ;
@@ -14,6 +14,7 @@ La sécurité a été traitée selon trois principes :
 
 ## Authentification par JWT
 
+::: paysage
 ```mermaid
 sequenceDiagram
     actor U as Utilisateur
@@ -25,15 +26,16 @@ sequenceDiagram
     W->>G: POST /api/auth/login (route publique)
     G->>A: transfert
     A->>A: BCrypt.matches(mot de passe, empreinte)
-    A-->>W: {token: JWT signé HS256, rôle}
-    W-->>U: Set-Cookie optistock_token (HttpOnly) → redirection
+    A-->>W: JWT signé HS256 + rôle
+    W-->>U: cookie HttpOnly + redirection
     U->>W: GET /stock (cookie)
-    W->>G: GET /api/stocks  Bearer JWT
+    W->>G: GET /api/stocks (Bearer)
     G->>G: signature + expiration OK
     G->>S: transfert
-    S->>S: revalide le JWT, @PreAuthorize("hasAnyRole('EMPLOYE','MANAGER','ADMIN')")
+    S->>S: revalide le JWT + @PreAuthorize
     S-->>U: données
 ```
+:::
 
 | Élément | Choix | Justification |
 |---|---|---|
@@ -93,7 +95,7 @@ public class SupplierAccessGuard {
 ```
 
 Le fournisseur n°1 qui appelle `/api/suppliers/2/products` ou
-`/api/orders/supplier/2` reçoit **403** — vérifié par des tests unitaires et
+`/api/orders/supplier/2` reçoit 403, ce qui est vérifié par des tests unitaires et
 par le parcours E2E (modification d'URL dans le navigateur). Le même
 principe protège les conversations : seul un participant peut lire une
 conversation (sinon 403), même en devinant son identifiant.
@@ -117,8 +119,8 @@ conversation (sinon 403), même en devinant son identifiant.
 
 - **Minimisation** : identifiant, email professionnel, rôle ; aucune donnée
   sensible au sens du RGPD ;
-- les mots de passe ne sont **jamais** stockés en clair ni renvoyés par
-  l'API (le DTO `UserView` n'a pas de champ mot de passe — test dédié) ;
+- les mots de passe ne sont jamais stockés en clair ni renvoyés par
+  l'API (le DTO `UserView` n'a pas de champ mot de passe, un test le vérifie) ;
 - les journaux d'audit contiennent l'identifiant de l'auteur : leur durée de
   conservation devra être fixée (proposition : 1 an) et documentée dans le
   registre des traitements de l'entreprise ;
@@ -133,12 +135,12 @@ conversation (sinon 403), même en devinant son identifiant.
 | Surface d'exposition | En Docker, seuls web-app, gateway (et en développement discovery/config-server) publient un port ; les services métier ne sont joignables que par le réseau interne |
 | Utilisateur non root | Les images Docker exécutent l'application sous un utilisateur `spring` dédié |
 | Secrets | Fichier `.env` (non versionné), variables d'environnement, secrets GitHub pour la CI |
-| Configuration | Dépôt `OptiStockConfig` privé, accès SSH par clé de déploiement en **lecture seule** |
+| Configuration | Dépôt `OptiStockConfig` privé, accès SSH par clé de déploiement en lecture seule |
 | Santé | Endpoints `actuator/health` utilisés par les healthchecks Docker |
 
 ## Limites connues et améliorations
 
-- Secret JWT **symétrique partagé** : un service compromis pourrait forger
+- Secret JWT symétrique partagé : un service compromis pourrait forger
   des jetons. Évolution : signature asymétrique RS256 (auth-service seul
   détient la clé privée, les autres ne reçoivent que la clé publique via un
   point JWKS) ou serveur d'autorisation OAuth2 (Keycloak).

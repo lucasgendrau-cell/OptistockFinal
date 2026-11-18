@@ -6,7 +6,7 @@
   <div th:replace="~{fragments/sidebar :: sidebar('admin-users')}"></div>
   <main id="main-content">
     <header class="screen-head">
-      <div><h1>Comptes utilisateurs</h1><p class="subtle">Création, rôles, activation et suppression — réservé aux administrateurs</p></div>
+      <div><h1>Comptes utilisateurs</h1><p class="subtle">Création, rôles, activation et suppression - réservé aux administrateurs</p></div>
     </header>
 
     <div th:replace="~{fragments/flash :: flash}"></div>
@@ -27,7 +27,7 @@
         </label>
         <label id="new-supplier-field" class="full">Fournisseur lié (obligatoire pour un compte Fournisseur)
           <select name="fournisseurRefId">
-            <option value="">— choisir —</option>
+            <option value="">Choisir un fournisseur</option>
             <option th:each="s : ${suppliers}" th:value="${s.id()}" th:text="${s.name()}"></option>
           </select>
         </label>

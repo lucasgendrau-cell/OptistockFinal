@@ -5,7 +5,7 @@
 | Source | Type | Fréquence |
 |---|---|---|
 | Blog et notes de version Spring (spring.io, wiki GitHub Spring Boot) | Technologique, en anglais | Hebdomadaire |
-| CERT-FR (ANSSI) — avis et alertes | Sécurité | Flux RSS quotidien |
+| CERT-FR (ANSSI) : avis et alertes | Sécurité | Flux RSS quotidien |
 | OWASP (Top 10, Cheat Sheet Series) | Sécurité applicative | À chaque conception d'une fonction sensible |
 | Base CVE / GitHub Security Advisories (Dependabot) | Vulnérabilités des dépendances | Automatique |
 | Baeldung, InfoQ, conférences Devoxx (YouTube) | Technologique | Hebdomadaire |

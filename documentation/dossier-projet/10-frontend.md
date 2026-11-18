@@ -31,6 +31,7 @@ avantages réels pour ce projet :
 
 ## Cycle d'une page
 
+::: paysage
 ```mermaid
 sequenceDiagram
     actor U as Utilisateur
@@ -39,14 +40,15 @@ sequenceDiagram
     participant P as ProductClient (Feign)
     participant G as gateway
     U->>F: GET /products (cookie optistock_token)
-    F->>F: vérifie la signature HS256 + expiration
-    F->>C: contexte de sécurité : username, ROLE_MANAGER, supplierId
+    F->>F: vérifie signature et expiration
+    F->>C: utilisateur, ROLE_MANAGER
     C->>P: getAll()
-    P->>G: GET /api/products  Authorization: Bearer …
+    P->>G: GET /api/products (Bearer)
     G-->>P: 200 JSON
-    C->>C: filtre (recherche, catégorie), calcule le stock total par produit
-    C-->>U: products.html rendu (Thymeleaf)
+    C->>C: filtres + stock total
+    C-->>U: page products.html
 ```
+:::
 
 ## Connexion et cookie
 
@@ -74,7 +76,7 @@ public String login(@RequestParam String username, @RequestParam String password
 
 Une authentification par cookie expose aux attaques CSRF (un site tiers
 pourrait déclencher une requête POST avec le cookie de l'utilisateur). La
-protection CSRF de Spring Security est donc **activée** dans la web-app :
+protection CSRF de Spring Security est donc activée dans la web-app :
 
 ```java
 http.csrf(csrf -> csrf
@@ -101,11 +103,11 @@ pas de cookie (jeton en en-tête) et désactivent logiquement le CSRF.
   </td>
 ```
 
-Masquer un bouton n'est **qu'une commodité** : chaque action est aussi
-protégée par `@PreAuthorize` dans la web-app **et** dans le service métier.
+Masquer un bouton n'est qu'une commodité : chaque action est aussi
+protégée par `@PreAuthorize` dans la web-app et dans le service métier.
 Un employé qui forgerait la requête POST recevrait un refus (testé).
 
-Thymeleaf **échappe** par défaut toutes les valeurs insérées avec `th:text`
+Thymeleaf échappe par défaut toutes les valeurs insérées avec `th:text`
 et `th:value` : un nom de produit contenant `<script>` s'affiche comme du
 texte, sans être exécuté (protection XSS).
 

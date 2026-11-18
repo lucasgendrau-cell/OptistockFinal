@@ -8,7 +8,7 @@ extraits sont tirés du code réel (parfois allégés de leurs commentaires).
 ```
 stock-service/src/main/java/com/stock_service/
 ├── StockServiceApplication.java      @SpringBootApplication @EnableFeignClients
-├── audit/AuditPublisher.java         envoi best-effort vers audit-service
+├── audit/AuditPublisher.java         envoi « au mieux » vers audit-service
 ├── client/                           clients Feign (auth, messaging, audit)
 ├── config/                           FeignConfig (relais JWT), données de démo
 ├── controller/                       7 contrôleurs REST
@@ -20,7 +20,7 @@ stock-service/src/main/java/com/stock_service/
 └── service/                          règles métier transactionnelles
 ```
 
-## Composant 1 — Mouvements de stock transactionnels
+## Composant 1 : Mouvements de stock transactionnels
 
 La règle « un stock ne devient jamais négatif » (RG04) et « toute opération
 crée un mouvement » (RG05) sont garanties dans un service transactionnel :
@@ -52,7 +52,7 @@ public Movement recordTransfer(StockTransferRequest request, String username) {
 
 Points de conception :
 
-- l'**auteur** du mouvement (`username`) vient du jeton (`jwt.getSubject()`),
+- l'auteur du mouvement (`username`) vient du jeton (`jwt.getSubject()`),
   jamais du corps de la requête : impossible d'attribuer une sortie à
   quelqu'un d'autre ;
 - `@Transactional` garantit l'atomicité : si l'écriture du mouvement échoue,
@@ -60,15 +60,15 @@ Points de conception :
 - **accès concurrents** : deux employés qui sortent le même produit au même
   instant liraient la même quantité et la seconde écriture écraserait la
   première (*mise à jour perdue*). La ligne `Stock` porte donc une colonne
-  `@Version` (**verrouillage optimiste**) : Hibernate ajoute
+  `@Version` (verrouillage optimiste) : Hibernate ajoute
   `WHERE version = ?` à la mise à jour ; si la ligne a changé entre-temps,
   la transaction échoue, rien n'est écrit, et l'utilisateur reçoit un 409
   « Le stock vient d'être modifié par un autre utilisateur : réessayez » ;
-- l'**inventaire** (`recordAdjustment`) remplace la quantité et trace l'écart
+- l'inventaire (`recordAdjustment`) remplace la quantité et trace l'écart
   (`Inventaire Entrepôt A : 120 -> 100 (comptage)`), au lieu de modifier un
-  mouvement existant — l'historique reste intègre.
+  mouvement existant : l'historique reste intègre.
 
-## Composant 2 — Machine à états des commandes
+## Composant 2 : Machine à états des commandes
 
 ```java
 private static final Map<OrderStatus, Set<OrderStatus>> ALLOWED_TRANSITIONS = new EnumMap<>(OrderStatus.class);
@@ -101,11 +101,11 @@ private void ensureStillModifiable(Order order) {          // RG08
 }
 ```
 
-La table des transitions est **déclarative** : ajouter un statut (par exemple
+La table des transitions est déclarative : ajouter un statut (par exemple
 « ANNULEE ») se fait en une ligne, et la règle est testée unitairement
 (transition valide, saut refusé, retour arrière refusé).
 
-## Composant 3 — Vérification inter-services à la création d'une commande
+## Composant 3 : Vérification inter-services à la création d'une commande
 
 ```java
 @Transactional
@@ -135,7 +135,7 @@ private Long resolveSupplierId(CreateOrderRequest request, ProductSummary produc
 }
 ```
 
-On ne fait **jamais confiance** à un identifiant transmis par le client : le
+On ne fait jamais confiance à un identifiant transmis par le client : le
 produit est vérifié dans le service qui en est propriétaire, et le
 fournisseur en est déduit. Le jeton de l'utilisateur est relayé par :
 
@@ -152,7 +152,7 @@ public RequestInterceptor forwardAuthorizationHeader() {
 }
 ```
 
-## Composant 4 — Authentification et émission du JWT
+## Composant 4 : Authentification et émission du JWT
 
 ```java
 public LoginResponse login(LoginRequest request) {
@@ -184,7 +184,7 @@ public String generateToken(String username, Role role, Long supplierId) {
 }
 ```
 
-## Composant 5 — Gestion des comptes (administration)
+## Composant 5 : Gestion des comptes (administration)
 
 Service séparé d'`AuthService` (principe de responsabilité unique) :
 
@@ -214,7 +214,7 @@ public void deleteUser(Long id, String callerUsername) {
 }
 ```
 
-## Composant 6 — Matrice de contacts de la messagerie
+## Composant 6 : Matrice de contacts de la messagerie
 
 ```java
 private static final Map<Role, Set<Role>> ALLOWED_CONTACTS = new EnumMap<>(Role.class);
@@ -236,7 +236,7 @@ public Message sendMessage(String senderUsername, Role senderRole, SendMessageRe
 }
 ```
 
-Le rôle de l'expéditeur vient de **son** jeton, celui du destinataire est
+Le rôle de l'expéditeur vient de son jeton, celui du destinataire est
 résolu auprès d'auth-service : un utilisateur ne peut pas mentir sur l'un ou
 l'autre. La même matrice sert à proposer la liste des destinataires
 (`GET /api/messages/contacts`), si bien que le front n'a pas à connaître les
@@ -244,7 +244,7 @@ règles. Les participants d'une conversation sont stockés **triés
 alphabétiquement**, ce qui rend la conversation A↔B unique (contrainte
 d'unicité sur le couple).
 
-## Composant 7 — Gestion homogène des erreurs
+## Composant 7 : Gestion homogène des erreurs
 
 Chaque service traduit ses exceptions en réponses JSON uniformes, lues par
 la web-app pour afficher un message compréhensible :
@@ -265,14 +265,14 @@ public ResponseEntity<Map<String, Object>> handleIntegrity(DataIntegrityViolatio
 | `MethodArgumentNotValidException` | 400 | « Le nom de la catégorie est obligatoire » |
 | `InsufficientStockException` | 400 | « Stock insuffisant pour VM8-042 : disponible 120, demandé 999 » |
 | `BadCredentialsException` | 401 | « Identifiants invalides » |
-| `AccessDeniedException` (`@PreAuthorize`) | 403 | — |
+| `AccessDeniedException` (`@PreAuthorize`) | 403 | - |
 | `ForbiddenContactException` | 403 | « Un compte EMPLOYE ne peut pas contacter un compte FOURNISSEUR » |
 | `ResourceNotFoundException` | 404 | « Produit introuvable : 42 » |
 | `InvalidStatusTransitionException` | 409 | « Transition refusée : EXPEDIEE -> LIVREE » |
 | `DataIntegrityViolationException` | 409 | « Suppression impossible : cet élément est encore utilisé » |
 | `DependencyUnavailableException` | 503 | « Annuaire des utilisateurs momentanément indisponible » |
 
-## Composant 8 — Audit « best-effort »
+## Composant 8 : audit envoyé « au mieux » (best-effort)
 
 ```java
 public void publish(String action, String entity, Object entityId, Map<String, Object> details) {
@@ -293,7 +293,7 @@ public void publish(String action, String entity, Object entityId, Map<String, O
 ## Données de démonstration
 
 Pour qu'une installation neuve soit immédiatement testable, deux
-`CommandLineRunner` créent, **uniquement si la base est vide** et si la
+`CommandLineRunner` créent, uniquement si la base est vide et si la
 propriété `optistock.seed.demo-data` / `demo-users` vaut `true` :
 un catalogue (2 fournisseurs, 3 catégories, 3 emplacements, 4 produits),
 un stock initial tracé par des mouvements « Stock initial (reprise du

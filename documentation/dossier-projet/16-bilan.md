@@ -14,7 +14,7 @@
 ## Bilan technique
 
 - 9 services, 56 points d'accès REST, 17 écrans ;
-- 75 tests automatisés et 72 vérifications E2E, **tous réussis** ;
+- 75 tests automatisés et 72 vérifications E2E, tous réussis ;
 - exécution vérifiée en local, en configuration centralisée et sous Docker
   Compose ;
 - configuration externalisée, déploiement conteneurisé, pipeline CI.
@@ -27,7 +27,7 @@
 | Duplication de la configuration de sécurité | Chaque service répète ~60 lignes ; une bibliothèque interne partagée (« starter » maison) les factoriserait. |
 | Cohérence inter-bases | Les références logiques sont vérifiées à l'écriture, pas ensuite : supprimer un fournisseur ne prévient pas order-service. Un bus d'événements (« fournisseur supprimé ») résoudrait ce point. |
 | Schéma géré par Hibernate (`ddl-auto: update`) | Pratique en développement, inadapté en production : migrations versionnées (Flyway) à mettre en place. |
-| Audit « best-effort » | Des événements peuvent être perdus si audit-service est en panne. |
+| Audit envoyé « au mieux » | Des événements peuvent être perdus si audit-service est en panne. |
 
 ## Perspectives
 
@@ -49,10 +49,10 @@
 ## Bilan personnel
 
 Ce projet m'a fait passer du développement d'une application à la
-conception d'un **système** : il ne suffit plus qu'un service fonctionne, il
+conception d'un système : il ne suffit plus qu'un service fonctionne, il
 faut que neuf processus se trouvent, se fassent confiance et se configurent
 de façon cohérente. Les difficultés les plus formatrices n'étaient pas
-algorithmiques mais **transverses** : sécurité distribuée, migration de
+algorithmiques mais transverses : sécurité distribuée, migration de
 version majeure, différences Windows/Linux, ordre de démarrage.
 
 J'en retiens une méthode : diagnostiquer avant de corriger (lire les

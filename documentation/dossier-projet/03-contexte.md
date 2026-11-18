@@ -13,7 +13,7 @@ vingtaine de fournisseurs.
 |---|---|---|
 | Magasiniers / opérateurs | ~10 | Notent les sorties sur papier, ressaisies le soir dans un tableur |
 | Responsable des achats et du magasin | 2 | Tableur partagé, commandes par courriel |
-| Direction / informatique | 1–2 | Aucun outil de pilotage |
+| Direction / informatique | 1 à 2 | Aucun outil de pilotage |
 | Fournisseurs | ~20 | Reçoivent les commandes par courriel, relances téléphoniques |
 
 ## Problèmes constatés

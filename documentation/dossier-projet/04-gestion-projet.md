@@ -5,17 +5,17 @@
 Le projet a été conduit seul, selon une démarche **agile inspirée de Scrum
 et de Kanban** adaptée à un développeur unique :
 
-- un **backlog** de user stories priorisées (méthode MoSCoW) ;
-- des **itérations courtes** (une à deux semaines), chacune livrant un
+- un backlog de user stories priorisées (méthode MoSCoW) ;
+- des itérations courtes (une à deux semaines), chacune livrant un
   incrément utilisable et démontrable ;
-- un **tableau Kanban** (À faire / En cours / En test / Terminé) ;
-- une **revue en fin d'itération** : démonstration, puis liste honnête de ce
+- un tableau Kanban (À faire / En cours / En test / Terminé) ;
+- une revue en fin d'itération : démonstration, puis liste claire de ce
   qui est terminé, testé, ou seulement écrit ;
-- une **rétrospective** courte qui a, par exemple, conduit à adopter la règle
+- une rétrospective courte qui a, par exemple, conduit à adopter la règle
   « aucune fonctionnalité n'est terminée tant qu'elle n'a pas été exécutée
   de bout en bout ».
 
-Le principe directeur a été d'**auditer avant de construire** : la première
+Le principe directeur a été d'auditer avant de construire : la première
 itération a consisté à analyser le squelette initial des neuf modules
 (générés par Spring Initializr) pour repérer ce qui manquait réellement
 (annotations `@EnableEurekaServer`/`@EnableConfigServer` absentes, aucune
@@ -25,13 +25,14 @@ sécurité, dépendances JPA manquantes, champ d'état mal placé dans `Product`
 
 | Priorité | User stories |
 |---|---|
-| **Must** | Connexion par rôle · CRUD produits et référentiels · entrées/sorties avec contrôle de stock · historique des mouvements · sécurité JWT et droits |
-| **Should** | Commandes fournisseurs et cycle de vie · tableau de bord et alertes · gestion des comptes par l'administrateur · transferts et inventaires |
-| **Could** | Portail fournisseur · messagerie interne · journal d'audit consultable · demandes de réapprovisionnement |
-| **Won't (cette version)** | Code-barres · multi-sites · application mobile · prévision de la demande |
+| **Must** (indispensable) | Connexion par rôle · CRUD produits et référentiels · entrées/sorties avec contrôle de stock · historique des mouvements · sécurité JWT et droits |
+| **Should** (important) | Commandes fournisseurs et cycle de vie · tableau de bord et alertes · gestion des comptes par l'administrateur · transferts et inventaires |
+| **Could** (souhaitable) | Portail fournisseur · messagerie interne · journal d'audit consultable · demandes de réapprovisionnement |
+| **Won't** (pas dans cette version) | Code-barres · multi-sites · application mobile · prévision de la demande |
 
 ## Planning des itérations
 
+::: paysage
 ```mermaid
 %%{init: {'gantt': {'barHeight': 26, 'fontSize': 15, 'sectionFontSize': 15, 'leftPadding': 230, 'barGap': 6}}}%%
 gantt
@@ -56,6 +57,7 @@ gantt
     Docker, CI, configuration centralisée      :e2, after e1, 5d
     Recette, corrections, documentation        :e3, after e2, 10d
 ```
+:::
 
 ## Outils
 
@@ -75,7 +77,7 @@ gantt
 ## Gestion des versions
 
 - Branche principale stable ; développement sur des branches dédiées ;
-- messages de commit explicites décrivant le **pourquoi** de la modification ;
+- messages de commit explicites décrivant le pourquoi de la modification ;
 - un commit par lot cohérent (par exemple : « Configuration centralisée,
   Docker Compose et CI vérifiés ») ;
 - fins de ligne CRLF conservées pour les fichiers sources (projet développé
