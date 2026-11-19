@@ -1,90 +1,51 @@
 # Contexte et cahier des charges
 
-## L'entreprise cliente
+## Le client et son problème
 
-Le client est une PME industrielle de mécanique de précision implantée en
-Nouvelle-Aquitaine : environ 50 salariés, un atelier de production, deux
-zones de stockage (magasin principal et zone de réception) et un stock « bord
-de ligne » dans l'atelier. Elle référence quelques centaines de pièces et
-consommables (visserie, roulements, courroies, joints, fluides) achetés à une
+Le client est une PME de mécanique de précision d'une cinquantaine de
+salariés en Nouvelle-Aquitaine : un atelier, un magasin principal, une zone
+de réception et un stock au pied des machines. Elle gère quelques centaines
+de références (visserie, roulements, courroies, joints) achetées à une
 vingtaine de fournisseurs.
 
-| Acteur | Effectif | Usage actuel |
-|---|---|---|
-| Magasiniers / opérateurs | ~10 | Notent les sorties sur papier, ressaisies le soir dans un tableur |
-| Responsable des achats et du magasin | 2 | Tableur partagé, commandes par courriel |
-| Direction / informatique | 1 à 2 | Aucun outil de pilotage |
-| Fournisseurs | ~20 | Reçoivent les commandes par courriel, relances téléphoniques |
-
-## Problèmes constatés
-
-1. **Ruptures de stock découvertes trop tard** : aucun seuil d'alerte, le
-   besoin n'est visible que lorsque l'atelier s'arrête.
-2. **Aucune traçabilité** : impossible de savoir qui a sorti une pièce,
-   quand et pourquoi ; les écarts d'inventaire ne s'expliquent pas.
-3. **Données dispersées et incohérentes** : plusieurs versions du tableur,
-   ressaisies, erreurs de quantités.
-4. **Suivi des commandes fournisseurs opaque** : statut connu uniquement par
-   relance téléphonique, retards non anticipés.
-5. **Communication éclatée** entre atelier, achats et fournisseurs
-   (courriels, téléphone, post-it).
-
-## Objectifs du projet
-
-| N° | Objectif | Indicateur de réussite |
-|---|---|---|
-| O1 | Connaître le stock réel par emplacement en temps réel | Stock consultable à tout instant, mis à jour à chaque opération |
-| O2 | Tracer chaque mouvement | 100 % des opérations historisées avec auteur, date, motif |
-| O3 | Anticiper les ruptures | Alerte automatique sous le seuil minimum |
-| O4 | Fiabiliser le cycle de commande | Statut de chaque commande visible, retards signalés |
-| O5 | Impliquer les fournisseurs | Portail fournisseur : ils mettent à jour eux-mêmes l'expédition |
-| O6 | Sécuriser l'accès | Droits par rôle, aucune fuite de données entre fournisseurs |
-
-## Périmètre fonctionnel
-
-**Dans le périmètre :**
-
-- authentification et gestion des comptes (quatre rôles) ;
-- référentiels : produits, catégories, fournisseurs, emplacements ;
-- opérations de stock : entrée, sortie, transfert, inventaire ;
-- historique des mouvements ;
-- tableau de bord et alertes de seuil ;
-- commandes fournisseurs et leur cycle de vie ;
-- portail fournisseur ;
-- messagerie interne ;
-- journal d'audit consultable par l'administrateur.
-
-**Hors périmètre (évolutions identifiées) :** facturation et comptabilité,
-code-barres / douchette, multi-sites, application mobile native, prévision
-statistique de la demande.
-
-## Exigences non fonctionnelles
-
-| Domaine | Exigence |
+| Constat | Conséquence |
 |---|---|
-| Sécurité | Authentification obligatoire ; mots de passe hachés (BCrypt) ; droits vérifiés côté serveur ; cloisonnement des fournisseurs ; protection CSRF ; journal d'audit |
-| Disponibilité | Une panne du service de messagerie ou d'audit ne doit pas bloquer la gestion du stock |
-| Intégrité | Une sortie ne peut jamais rendre un stock négatif ; un mouvement n'est jamais modifié ni supprimé |
-| Ergonomie | Interface en français, utilisable sans formation longue ; messages d'erreur explicites |
-| Accessibilité | Respect des critères essentiels du RGAA (contrastes, navigation clavier, lien d'évitement, libellés) |
-| Maintenabilité | Code organisé en couches, tests automatisés, documentation, configuration externalisée |
-| Portabilité | Déploiement reproductible par conteneurs Docker |
-| Performance | Affichage d'une page en moins de 2 s pour quelques centaines de produits |
+| Pas de seuil d'alerte | Les ruptures se découvrent quand la production s'arrête |
+| Sorties notées sur papier puis ressaisies | Erreurs de quantité, écarts d'inventaire inexpliqués |
+| Plusieurs versions du tableur | Personne n'a le chiffre juste |
+| Commandes suivies par courriel | Retards découverts trop tard, relances téléphoniques |
+| Échanges éclatés (courriel, téléphone, post-it) | Information perdue entre l'atelier, les achats et les fournisseurs |
 
-## Contraintes
+## Objectifs
 
-| Type | Contrainte |
+| N° | Objectif | Comment on le vérifie |
+|---|---|---|
+| O1 | Connaître le stock réel par emplacement | Mis à jour à chaque opération |
+| O2 | Tracer chaque mouvement | Auteur, date et motif sur 100 % des opérations |
+| O3 | Anticiper les ruptures | Alerte sous le seuil minimum |
+| O4 | Fiabiliser les commandes | Statut visible, retards signalés |
+| O5 | Impliquer les fournisseurs | Ils signalent eux-mêmes l'expédition |
+| O6 | Sécuriser l'accès | Droits par rôle, aucun fournisseur ne voit les données d'un autre |
+
+## Périmètre et exigences
+
+Dans le périmètre : comptes et rôles, référentiels (produits, catégories,
+fournisseurs, emplacements), entrées, sorties, transferts et inventaires,
+historique, tableau de bord, commandes, portail fournisseur, messagerie,
+journal d'audit. Hors périmètre pour cette version : facturation,
+code-barres, multi-sites, application mobile.
+
+| Exigence | Ce qui est attendu |
 |---|---|
-| Technique imposée | Java 17, Spring Boot, Maven, PostgreSQL, MongoDB pour l'audit, Thymeleaf + HTML/CSS/JavaScript natif (pas de framework front), Spring Cloud, JWT, Docker, GitHub Actions |
-| Architecture | Microservices (choix pédagogique assumé, discuté au chapitre 7) |
-| Rôles | Énumération (pas de table de rôles) |
-| Réglementaire | RGPD : données personnelles minimales (identifiant, email professionnel) ; RGAA pour l'accessibilité |
-| Organisation | Développeur unique, délai d'une session de formation |
+| Sécurité | Connexion obligatoire, mots de passe hachés, droits vérifiés par le serveur, protection CSRF |
+| Intégrité | Un stock ne devient jamais négatif ; un mouvement ne se modifie pas |
+| Disponibilité | Une panne de la messagerie ou de l'audit ne bloque pas le stock |
+| Ergonomie et accessibilité | Interface en français, messages d'erreur clairs, critères essentiels du RGAA |
+| Maintenabilité | Code en couches, tests automatisés, configuration externalisée |
+| Déploiement | Reproductible avec Docker |
 
-## Livrables attendus
-
-- le code source versionné (dépôt Git) ;
-- les scripts de déploiement (Dockerfiles, Docker Compose, pipeline CI) ;
-- la configuration centralisée (dépôt `OptiStockConfig`) ;
-- la documentation technique et utilisateur ;
-- le présent dossier de projet et le support de présentation.
+Contraintes imposées : Java 17, Spring Boot, Maven, PostgreSQL, MongoDB pour
+l'audit, Thymeleaf avec HTML, CSS et JavaScript sans framework, Spring Cloud,
+JWT, Docker et GitHub Actions. Les rôles sont une énumération. Le RGPD
+impose de limiter les données personnelles (identifiant, courriel
+professionnel).

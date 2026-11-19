@@ -1,109 +1,75 @@
 # Spécifications fonctionnelles
 
-## Acteurs
+## Acteurs et cas d'utilisation
 
-| Acteur | Description | Rôle technique |
-|---|---|---|
-| Employé de magasin | Réceptionne et distribue les pièces, consulte le stock | `EMPLOYE` |
-| Responsable (manager) | Gère le catalogue, les inventaires et les commandes fournisseurs | `MANAGER` |
-| Administrateur | Gère les comptes, consulte le journal d'audit, dispose de tous les droits du manager | `ADMIN` |
-| Fournisseur | Partenaire externe : consulte ses produits et ses commandes, met à jour l'expédition | `FOURNISSEUR` |
+Quatre rôles, codés comme une énumération `Role` : la liste est fixe et liée
+à des règles du code, une table de rôles n'aurait rien apporté. Le manager a
+tous les droits de l'employé, l'administrateur tous ceux du manager.
 
-Les rôles sont une énumération (`Role`) portée par le compte utilisateur :
-la liste est fixe, connue à la compilation et liée à des règles codées ; une
-table de rôles n'aurait apporté que de la complexité.
-
-## Diagramme de cas d'utilisation
-
-::: paysage
 ```mermaid
 flowchart LR
-    E([Employé]) --> UC1[Se connecter] & UC2[Consulter catalogue,<br/>stock, mouvements] & UC3[Entrée / sortie<br/>de stock] & UC11[Messagerie] & UC14[Tableau de bord]
-    M([Manager]) --> UC5[Gérer produits<br/>et référentiels] & UC6[Transfert /<br/>inventaire] & UC7[Gérer les<br/>commandes] & UC9[Demander un<br/>réapprovisionnement]
-    A([Administrateur]) --> UC12[Gérer les comptes] & UC13[Journal d'audit]
-    F([Fournisseur]) --> UC10[Consulter son portail] & UC8[Avancer le statut<br/>de ses commandes] & UC1b[Se connecter] & UC11b[Messagerie]
-    M -. hérite des droits de .-> E
-    A -. hérite des droits de .-> M
+    E([Employé]) --> E1[Se connecter] & E2[Consulter stock] & E3[Entrée / sortie] & E4[Messagerie]
+    M([Manager]) --> M1[Gérer le catalogue] & M2[Transfert / inventaire] & M3[Gérer les commandes] & M4[Demander un réappro]
+    A([Administrateur]) --> A1[Gérer les comptes] & A2[Journal d'audit]
+    F([Fournisseur]) --> F1[Consulter son portail] & F2[Avancer ses commandes]
+    M -. hérite .-> E
+    A -. hérite .-> M
 ```
-:::
 
-Le manager dispose de tous les droits de l'employé ; l'administrateur de tous
-ceux du manager, plus la gestion des comptes et l'audit.
+## User stories principales
 
-## User stories
-
-Chaque story est accompagnée de ses critères d'acceptation, vérifiés par les
-tests automatisés (chapitre 12).
-
-| ID | En tant que… | je veux… | afin de… | Critères d'acceptation |
-|---|---|---|---|---|
-| US01 | utilisateur | me connecter avec identifiant et mot de passe | accéder aux fonctions de mon rôle | Mauvais identifiant ou mot de passe : même message « Identifiant ou mot de passe incorrect » ; compte désactivé refusé ; redirection selon le rôle |
-| US02 | employé | enregistrer une entrée de stock | refléter une réception | Quantité > 0 ; stock de l'emplacement augmenté ; mouvement IN créé avec mon nom |
-| US03 | employé | enregistrer une sortie | refléter une consommation | Sortie refusée si quantité > stock disponible, avec message explicite ; mouvement OUT créé |
-| US04 | manager | créer, modifier, supprimer un produit | tenir le catalogue à jour | Référence unique ; catégorie et fournisseur existants ; suppression refusée si le produit a du stock ou des mouvements |
-| US05 | manager | transférer du stock entre emplacements | réorganiser le magasin | Source ≠ destination ; stock source suffisant ; un mouvement TRANSFER |
-| US06 | manager | saisir un inventaire | corriger un écart constaté | Quantité remplacée ; écart tracé dans un mouvement ADJUSTMENT |
-| US07 | manager | voir les produits sous leur seuil | anticiper les ruptures | Liste triée par quantité ; bouton « Commander » pré-remplissant la commande |
-| US08 | manager | passer une commande fournisseur | réapprovisionner | Produit vérifié auprès du service stock ; fournisseur déduit du produit ; statut COMMANDEE |
-| US09 | manager | modifier ou annuler une commande | corriger une erreur | Possible uniquement au statut COMMANDEE, sinon refus explicite (409) |
-| US10 | fournisseur | voir uniquement mes commandes et produits | suivre mon activité | Accès à un autre fournisseur refusé (403), même en modifiant l'URL |
-| US11 | fournisseur | indiquer qu'une commande est expédiée | informer mon client | Seule l'étape suivante est possible ; date d'expédition enregistrée |
-| US12 | utilisateur | envoyer un message à un collègue autorisé | me coordonner | Seuls les destinataires autorisés par mon rôle sont proposés ; les autres sont refusés côté serveur |
-| US13 | administrateur | créer, modifier, désactiver, supprimer un compte | gérer les accès | Identifiant unique ; un compte fournisseur doit être lié à un fournisseur ; impossible de supprimer ou désactiver son propre compte |
-| US14 | administrateur | consulter le journal d'audit | contrôler les actions sensibles | Connexions, créations, modifications, suppressions, changements de statut, opérations de stock |
+| ID | En tant que… je veux… | Critères d'acceptation |
+|---|---|---|
+| US01 | utilisateur, me connecter | Même message d'erreur pour un identifiant inconnu, un mot de passe faux ou un compte désactivé |
+| US02 | employé, enregistrer une sortie | Refusée si la quantité dépasse le stock, avec un message clair ; un mouvement OUT est créé à mon nom |
+| US03 | manager, gérer un produit | Référence unique ; suppression refusée si le produit a du stock ou un historique |
+| US04 | manager, faire un inventaire | La quantité est remplacée et l'écart est tracé |
+| US05 | manager, voir les produits sous le seuil | Liste triée, bouton « Commander » qui prépare la commande |
+| US06 | manager, passer une commande | Produit vérifié par stock-service, fournisseur déduit du produit |
+| US07 | manager, modifier ou annuler une commande | Seulement au statut COMMANDEE, sinon refus (409) |
+| US08 | fournisseur, voir mes commandes | Les données d'un autre fournisseur sont refusées (403), même en changeant l'URL |
+| US09 | utilisateur, écrire à un collègue | Seuls les destinataires autorisés pour mon rôle sont proposés |
+| US10 | administrateur, gérer les comptes | Un compte fournisseur doit être lié à un fournisseur ; je ne peux pas me supprimer |
 
 ## Règles de gestion
 
 | Code | Règle |
 |---|---|
-| RG01 | Un produit appartient à une et une seule catégorie et a un et un seul fournisseur. |
-| RG02 | La référence d'un produit est unique ; le nom d'une catégorie est unique ; l'email d'un fournisseur est unique. |
-| RG03 | Le stock est tenu par couple (produit, emplacement) ; le stock total d'un produit est la somme de ses emplacements. |
-| RG04 | Une quantité de stock ne peut jamais devenir négative. |
-| RG05 | Toute opération de stock crée un mouvement (IN, OUT, TRANSFER, ADJUSTMENT) portant l'auteur, la date et le motif ; un mouvement n'est jamais modifié ni supprimé. |
-| RG06 | Un produit est « en alerte » lorsque son stock total est strictement inférieur à son seuil minimum. |
-| RG07 | Une commande suit strictement : COMMANDEE → EXPEDIEE → EN_LIVRAISON → LIVREE ; aucun saut ni retour arrière. |
-| RG08 | Une commande n'est modifiable ou annulable qu'au statut COMMANDEE. |
-| RG09 | Le fournisseur d'une commande est celui du produit commandé. |
-| RG10 | Un fournisseur n'accède qu'aux données liées à son identifiant fournisseur, lu dans son jeton. |
-| RG11 | Matrice de messagerie : Employé → Manager ; Manager → Employé, Fournisseur, Admin ; Admin → Manager, Fournisseur ; Fournisseur → Manager, Admin. |
-| RG12 | Une conversation relie exactement deux utilisateurs et est unique pour ce couple. |
-| RG13 | Seul un compte au rôle FOURNISSEUR peut et doit être lié à un fournisseur. |
-| RG14 | Un administrateur ne peut ni supprimer ni désactiver son propre compte. |
-| RG15 | Un élément de référentiel encore utilisé ne peut pas être supprimé. |
+| RG01 | Un produit a une catégorie et un fournisseur ; sa référence est unique. |
+| RG02 | Le stock est tenu par couple (produit, emplacement) et ne devient jamais négatif. |
+| RG03 | Toute opération de stock crée un mouvement (IN, OUT, TRANSFER, ADJUSTMENT) avec auteur, date et motif ; un mouvement ne se modifie pas. |
+| RG04 | Un produit est en alerte quand son stock total est inférieur à son seuil. |
+| RG05 | Une commande passe par COMMANDEE, EXPEDIEE, EN_LIVRAISON puis LIVREE, sans saut ni retour. Elle ne se modifie qu'au statut COMMANDEE. |
+| RG06 | Le fournisseur d'une commande est celui du produit. |
+| RG07 | Un fournisseur n'accède qu'aux données de son identifiant fournisseur, lu dans son jeton. |
+| RG08 | Messagerie : employé vers manager ; manager vers employé, fournisseur, admin ; admin vers manager, fournisseur ; fournisseur vers manager, admin. |
+| RG09 | Un administrateur ne peut ni supprimer ni désactiver son propre compte. |
+| RG10 | Un élément de référentiel encore utilisé ne peut pas être supprimé. |
 
 ## Matrice des droits
 
 | Fonction | Employé | Manager | Admin | Fournisseur |
-|---|:---:|:---:|:---:|:---:|
-| Tableau de bord | ✔ | ✔ | ✔ | - |
-| Consulter produits, stock, référentiels | ✔ | ✔ | ✔ | - |
-| Entrée / sortie de stock | ✔ | ✔ | ✔ | - |
-| Transfert / inventaire | - | ✔ | ✔ | - |
-| Créer / modifier / supprimer produits et référentiels | - | ✔ | ✔ | - |
-| Historique des mouvements | ✔ | ✔ | ✔ | ses produits |
-| Commandes : liste complète, création, modification, annulation | - | ✔ | ✔ | - |
-| Commandes : les siennes, avancement du statut | - | ✔ | ✔ | ✔ |
-| Portail fournisseur | lecture | ✔ + demande | ✔ + demande | le sien |
-| Messagerie | selon RG11 | selon RG11 | selon RG11 | selon RG11 |
-| Gestion des comptes | - | - | ✔ | - |
-| Journal d'audit | - | - | ✔ | - |
+|----------------------------------------------|:-------:|:-------:|:-------:|:-----------:|
+| Tableau de bord, catalogue, stock, mouvements | ✔ | ✔ | ✔ | - |
+| Entrée et sortie de stock | ✔ | ✔ | ✔ | - |
+| Transfert, inventaire, CRUD des référentiels | - | ✔ | ✔ | - |
+| Toutes les commandes (création, modification, annulation) | - | ✔ | ✔ | - |
+| Ses commandes et l'avancement du statut | - | ✔ | ✔ | ✔ |
+| Portail fournisseur | lecture | ✔ | ✔ | le sien |
+| Gestion des comptes, journal d'audit | - | - | ✔ | - |
 
 ## Cycle de vie d'une commande
 
 ```mermaid
 stateDiagram-v2
+    direction LR
     [*] --> COMMANDEE : création (manager)
-    COMMANDEE --> EXPEDIEE : expédition (fournisseur ou manager)\ndate d'expédition enregistrée
+    COMMANDEE --> EXPEDIEE : expédition
     EXPEDIEE --> EN_LIVRAISON
-    EN_LIVRAISON --> LIVREE : date de livraison enregistrée
-    COMMANDEE --> [*] : annulation (manager)
+    EN_LIVRAISON --> LIVREE
+    COMMANDEE --> [*] : annulation
     LIVREE --> [*]
-    note right of COMMANDEE
-      seul statut où la commande
-      est modifiable / annulable
-    end note
 ```
 
-Toute autre transition (par exemple EXPEDIEE → LIVREE) est refusée avec le
-code HTTP 409 Conflict et le message « Transition refusée : EXPEDIEE → LIVREE ».
+Toute autre transition, par exemple EXPEDIEE vers LIVREE, est refusée avec
+le code 409 et le message « Transition refusée : EXPEDIEE -> LIVREE ».

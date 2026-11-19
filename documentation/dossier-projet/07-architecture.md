@@ -1,43 +1,29 @@
 # Architecture logicielle
 
-## Choix de l'architecture : microservices
-
-### Les options étudiées
+## Pourquoi des microservices
 
 | Critère | Monolithe en couches | Monolithe modulaire | Microservices (retenu) |
-|---|---|---|---|
+|----------------------------------------|:-----------:|:-----------:|:--------------------------:|
 | Simplicité de développement | +++ | ++ | + |
-| Simplicité de déploiement | +++ | +++ | + (compensée par Docker Compose) |
-| Isolation des données | + (une base) | ++ (schémas) | +++ (une base par service) |
-| Cloisonnement d'un acteur externe (fournisseur) | + | ++ | +++ (passerelle + revalidation par service) |
-| Résilience (une panne locale ne bloque pas tout) | + | + | ++ (audit et messagerie non bloquants) |
-| Évolutivité par fonction | + | ++ | +++ |
+| Simplicité de déploiement | +++ | +++ | + (Docker Compose compense) |
+| Isolation des données | + | ++ | +++ |
+| Cloisonnement du fournisseur externe | + | ++ | +++ |
+| Une panne locale n'arrête pas tout | + | + | ++ |
 | Coût d'infrastructure | +++ | +++ | + |
 
-### Pourquoi ce choix malgré tout
-
-Pour le volume de données d'une PME (quelques centaines de produits, une
-dizaine d'utilisateurs simultanés), un monolithe modulaire aurait suffi
-fonctionnellement. Le choix des microservices est un **choix pédagogique
-assumé** et défendable sur trois points :
-
-1. il démontre la maîtrise d'une architecture distribuée moderne (découverte
-   de services, configuration centralisée, passerelle, communication
-   inter-services, sécurité de bout en bout) attendue en entreprise ;
-2. il apporte un cloisonnement fort utile ici : des fournisseurs
-   externes accèdent à l'application, et chaque service revalide lui-même
-   les droits (défense en profondeur) ;
-3. il isole les fonctions secondaires : si la messagerie ou l'audit tombe,
-   la gestion du stock continue (l'audit est envoyé « au mieux », sans bloquer l'action).
-
-Le coût de ce choix (complexité de démarrage, duplication de la
-configuration de sécurité, cohérence entre bases) a été traité
-explicitement (configuration centralisée, Docker Compose, références logiques
-vérifiées par appel distant) et est discuté au chapitre 16.
-
-## Vue d'ensemble
+Pour le volume d'une PME, un monolithe modulaire aurait suffi, je le dis
+clairement. J'ai choisi les microservices pour trois raisons concrètes :
+des fournisseurs extérieurs accèdent à l'application et chaque service
+revérifie leurs droits ; si la messagerie ou l'audit tombe, le stock
+continue de fonctionner ; et ce type d'architecture (découverte de services,
+configuration centralisée, passerelle) est celui qu'on rencontre en
+entreprise. Le prix à payer est une mise en route plus lourde, une
+configuration de sécurité répétée dans chaque service et l'absence de clé
+étrangère entre les bases. Je l'ai compensé par la configuration
+centralisée, Docker Compose et des vérifications entre services.
 
 ::: paysage
+
 ```mermaid
 flowchart LR
     U[Navigateur] -->|cookie HttpOnly<br/>+ jeton CSRF| W[web-app :8080<br/>Thymeleaf]
@@ -54,72 +40,35 @@ flowchart LR
     M --- DBM[(messaging_db)]
     AU --- DBAU[(MongoDB<br/>audit_db)]
 ```
+
 :::
-
-Appels entre services (OpenFeign, jeton de l'utilisateur relayé) :
-
-```mermaid
-flowchart TB
-    O[order-service] -->|le produit existe ?<br/>quel fournisseur ?| S[stock-service]
-    S -->|compte du fournisseur| A[auth-service]
-    S -->|message de réappro| M[messaging-service]
-    M -->|rôle / annuaire| A
-    A & S & O -.->|événements best-effort| AU[audit-service]
-```
-
-Services d'infrastructure, utilisés par tous les autres : le
-**config-server** (:8888) fournit la configuration au démarrage depuis le
-dépôt GitHub `OptiStockConfig` ; discovery (:8761, Eureka) tient
-l'annuaire dans lequel chaque instance s'enregistre et où le gateway et les
-clients Feign résolvent les noms logiques (`lb://STOCK-SERVICE`).
 
 ## Les neuf modules
 
-| Module | Port | Responsabilité | Données | Dépendances clés |
-|---|---|---|---|---|
-| config-server | 8888 | Sert la configuration de tous les services depuis le dépôt Git `OptiStockConfig` (SSH) ou un dossier local (profil `native`) | - | spring-cloud-config-server |
-| discovery | 8761 | Annuaire de services : chaque instance s'y enregistre, les clients y résolvent les noms logiques | - | eureka-server |
-| gateway | 8222 | Point d'entrée unique de l'API ; valide le JWT ; route par nom logique avec répartition de charge | - | gateway-server-webmvc, oauth2-resource-server |
-| auth-service | 8081 | Authentification, émission des JWT, gestion des comptes, annuaire | auth_db | JJWT 0.12, Spring Security, JPA |
-| stock-service | 8082 | Catalogue, référentiels, stock par emplacement, mouvements, portail fournisseur | stock_db | JPA, Feign |
-| order-service | 8083 | Commandes fournisseurs et machine à états | order_db | JPA, Feign |
-| messaging-service | 8084 | Conversations 1-à-1 et matrice de contacts | messaging_db | JPA, Feign |
-| audit-service | 8085 | Journal d'audit immuable | MongoDB | Spring Data MongoDB |
-| web-app | 8080 | Interface utilisateur rendue côté serveur | - | Thymeleaf, Feign, JJWT |
-
-Chaque module est un projet Maven indépendant (son propre `pom.xml` et
-son `mvnw`), sans projet parent agrégateur : chaque service peut être
-construit, testé, versionné et déployé seul, ce qui est l'intérêt même des
-microservices.
-
-## Architecture interne d'un service : les couches
-
-```mermaid
-flowchart LR
-    C["Controller<br/>@RestController<br/>HTTP, validation @Valid,<br/>@PreAuthorize"] --> S["Service<br/>@Service<br/>règles métier,<br/>@Transactional"]
-    S --> R["Repository<br/>Spring Data JPA / Mongo<br/>accès aux données"]
-    R --> DB[(Base)]
-    S --> F["Client Feign<br/>appel d'un autre service"]
-    C -.-> E["GlobalExceptionHandler<br/>@RestControllerAdvice<br/>exception → code HTTP + JSON"]
-    C -.-> DTO["DTO / records<br/>contrats d'entrée-sortie"]
-```
-
-| Couche | Rôle | Exemple |
+| Module | Port | Rôle |
 |---|---|---|
-| Contrôleur | Traduit HTTP ↔ Java, valide l'entrée, vérifie le rôle | `OrderController.update()` : `@PreAuthorize("hasAnyRole('MANAGER','ADMIN')")`, `@Valid UpdateOrderRequest` |
-| Service | Porte les règles de gestion, délimite les transactions | `OrderService.ensureStillModifiable()` applique RG08 |
-| Repository | Accès aux données par requêtes dérivées | `findByProduct_Supplier_IdOrderByMovementDateDesc()` |
-| Modèle | Entités JPA / documents Mongo | `Stock` avec contrainte d'unicité (produit, emplacement) |
-| DTO | Contrats d'API, jamais d'entité sensible exposée | `UserView` : n'expose jamais le mot de passe |
-| Gestion d'erreurs | Réponses JSON homogènes `{timestamp, status, error, message}` | 409 « Suppression impossible : cet élément est encore utilisé » |
+| config-server | 8888 | Fournit la configuration de tous les services depuis le dépôt Git `OptiStockConfig` (SSH), ou un dossier local (profil `native`) |
+| discovery | 8761 | Annuaire Eureka : chaque instance s'y inscrit, les clients y trouvent les adresses |
+| gateway | 8222 | Point d'entrée unique, vérifie le jeton, route vers le bon service |
+| auth-service | 8081 | Comptes, connexion, émission des jetons, annuaire |
+| stock-service | 8082 | Catalogue, référentiels, stock, mouvements, portail fournisseur |
+| order-service | 8083 | Commandes et leur cycle de vie |
+| messaging-service | 8084 | Conversations et règles de contact |
+| audit-service | 8085 | Journal d'audit dans MongoDB |
+| web-app | 8080 | Interface rendue par le serveur |
+
+Chaque module est un projet Maven indépendant, avec son `pom.xml` et son
+`mvnw` : on peut le construire, le tester et le déployer seul. À
+l'intérieur, chaque service suit les mêmes couches : un contrôleur
+(HTTP, validation `@Valid`, droits `@PreAuthorize`), un service (règles
+métier, transactions), un repository Spring Data, des DTO pour les
+échanges, et un `@RestControllerAdvice` qui transforme les exceptions en
+réponses JSON homogènes.
 
 ## Communication entre services
 
-### Synchrone, par OpenFeign
-
-Les appels inter-services sont déclarés comme des interfaces Java ; Feign
-génère le client HTTP et Spring Cloud LoadBalancer résout le nom logique via
-Eureka :
+Les services s'appellent par HTTP avec OpenFeign. Un appel se déclare comme
+une interface Java ; le nom logique est résolu par Eureka :
 
 ```java
 @FeignClient(name = "STOCK-SERVICE")
@@ -129,57 +78,29 @@ public interface StockServiceClient {
 }
 ```
 
-Le jeton de l'utilisateur est relayé automatiquement par un
-`RequestInterceptor` : le service appelé applique ainsi ses propres règles de
-droits à l'utilisateur d'origine (et non à un compte technique tout-puissant).
+Le jeton de l'utilisateur est transmis à chaque appel par un
+`RequestInterceptor`. Le service appelé applique donc ses propres règles à
+l'utilisateur réel, et non à un compte technique qui aurait tous les droits.
 
-### Cohérence des données sans clé étrangère inter-bases
-
-Chaque service possède sa base : une commande ne peut pas avoir de clé
-étrangère physique vers un produit de `stock_db`. La cohérence est assurée
-**à l'écriture** : order-service vérifie par Feign que le produit existe et
-récupère son fournisseur avant d'enregistrer la commande. Les références
-inter-services sont des colonnes simples (`product_id`, `supplier_id`,
-`fournisseur_ref_id`, `username`), documentées comme références logiques.
-
-### Envoi « au mieux » (best-effort) : l'audit
-
-Les événements d'audit sont envoyés après l'action métier ; en cas d'échec,
-un avertissement est journalisé mais l'action n'est pas annulée. C'est un
-compromis volontaire : la disponibilité du métier prime. L'évolution naturelle
-est une file de messages (RabbitMQ, Kafka) garantissant la livraison.
-
-## Séquence complète : création d'une commande
-
-::: paysage
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor M as Manager (navigateur)
-    participant W as web-app
-    participant G as gateway
-    participant O as order-service
-    participant S as stock-service
-    participant AU as audit-service
-    M->>W: POST /orders + cookie + jeton CSRF
-    W->>W: vérifie le JWT du cookie (rôle MANAGER)
-    W->>G: POST /api/orders (Bearer JWT)
-    G->>G: valide le JWT (HS256, expiration)
-    G->>O: route lb://ORDER-SERVICE
-    O->>O: revalide le JWT, @PreAuthorize
-    O->>S: GET /api/products/{id} (JWT relayé)
-    S-->>O: 200 produit + fournisseur
-    O->>O: fournisseur déduit, statut COMMANDEE
-    O-)AU: événement CREATE (au mieux)
-    O-->>G: 201 Created
-    G-->>W: 201
-    W-->>M: « Commande n°X créée »
+flowchart TB
+    O[order-service] -->|le produit existe ?<br/>quel fournisseur ?| S[stock-service]
+    S -->|compte du fournisseur| A[auth-service]
+    S -->|message de réappro| M[messaging-service]
+    M -->|rôle, annuaire| A
+    A & S & O -.->|événements, sans bloquer| AU[audit-service]
 ```
-:::
+
+Comme chaque service a sa base, une commande ne peut pas avoir de clé
+étrangère vers un produit. La cohérence est donc vérifiée au moment de
+l'écriture : order-service demande à stock-service si le produit existe et
+récupère son fournisseur avant d'enregistrer. L'audit, lui, est envoyé sans
+bloquer l'action : si audit-service ne répond pas, l'action est quand même
+faite et un avertissement est journalisé.
 
 ## Configuration centralisée
 
-Au démarrage, chaque service ne connaît que son nom et l'adresse du
+Chaque service ne connaît localement que son nom et l'adresse du
 config-server :
 
 ```yaml
@@ -190,23 +111,16 @@ spring:
     import: configserver:${CONFIG_SERVER_URL:http://localhost:8888}
 ```
 
-Le config-server lui renvoie `application.yml` (partagé : Eureka, secret JWT,
-actuator) et `stock-service.yml` (port, base, données de démo). Les valeurs
-sensibles sont des expressions `${VARIABLE:défaut}` résolues côté service :
-la même configuration fonctionne en local, en Docker et en CI, la variable
-d'environnement remplaçant la valeur par défaut.
+Au démarrage, il reçoit `application.yml` (Eureka, secret JWT, partagés) et
+`stock-service.yml` (port, base, données de démonstration). Les valeurs
+sensibles s'écrivent `${VARIABLE:valeur_par_défaut}` : la même configuration
+sert en local, sous Docker et en CI, seules les variables d'environnement
+changent.
 
-## Choix techniques et versions
-
-| Technologie | Version | Justification |
+| Technologie | Version | Pourquoi |
 |---|---|---|
-| Java | 17 (LTS) | Version imposée, LTS supportée, records et `switch` modernes |
-| Spring Boot | 4.0.8 | Version courante (Spring Framework 7, Jakarta EE 11) |
-| Spring Cloud | 2025.1.3 | Train compatible avec Boot 4 |
-| Spring Cloud Gateway | variante Server WebMVC | Modèle servlet homogène avec le reste du projet (pas de programmation réactive à maîtriser en plus) |
-| JJWT | 0.12.6 | API moderne de signature/vérification des JWT |
-| PostgreSQL | 16 | SGBD relationnel libre, robuste, transactions ACID |
-| MongoDB | 7 | Documents d'audit au schéma souple (champ `details` libre), écriture en ajout seul |
-| Thymeleaf | 3.1 | Rendu serveur : pas de jeton accessible au JavaScript, SEO et accessibilité simples |
-| Lombok | - | Réduit le code répétitif des entités (`@Getter`, `@Setter`) |
-| Docker / Compose | - | Environnement reproductible |
+| Java | 17 | Version imposée, support long terme, records |
+| Spring Boot / Spring Cloud | 4.0.8 / 2025.1.3 | Versions actuelles et compatibles entre elles |
+| Gateway Server WebMVC | 2025.1 | Même modèle servlet que le reste, pas de programmation réactive en plus |
+| JJWT | 0.12.6 | Signature et vérification des jetons |
+| PostgreSQL / MongoDB | 16 / 7 | Transactions pour le métier, documents souples pour l'audit |

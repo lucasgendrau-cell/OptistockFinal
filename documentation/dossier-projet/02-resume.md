@@ -1,47 +1,35 @@
 # Résumé du projet
 
-## Résumé
+Le client suit son stock dans des tableurs partagés. Résultat : les ruptures
+se voient quand l'atelier s'arrête, personne ne sait qui a sorti quelle
+pièce, et les commandes fournisseurs se suivent par courriel et par
+téléphone.
 
-OptiStock est une application web de gestion et de pilotage des stocks conçue
-pour une PME industrielle d'une cinquantaine de salariés. Avant le projet,
-l'entreprise suivait ses stocks dans des tableurs partagés : ruptures
-découvertes trop tard, commandes fournisseurs suivies par courriel, aucune
-traçabilité de qui avait sorti quoi.
+OptiStock remplace ces tableurs par une seule application, utilisée par
+quatre profils : l'employé de magasin, le responsable, l'administrateur et
+le fournisseur. L'employé enregistre les entrées et les sorties ; chaque
+opération crée un mouvement daté que personne ne peut modifier. Le
+responsable gère le catalogue, déplace du stock entre emplacements, fait
+les inventaires et passe les commandes, dont les étapes (commandée,
+expédiée, en livraison, livrée) ne peuvent pas être sautées. Le tableau de
+bord signale les produits sous leur seuil et permet de les commander en un
+clic. Le fournisseur dispose d'un portail où il ne voit que ses produits et
+ses commandes. Une messagerie relie les utilisateurs selon leur rôle et un
+journal d'audit garde la trace des actions sensibles.
 
-L'application permet à quatre profils d'utilisateurs (employé de magasin,
-responsable, administrateur et fournisseur externe) de travailler sur un
-référentiel unique. Les employés enregistrent les entrées et sorties
-de stock, chaque opération créant un mouvement horodaté et non modifiable.
-Les responsables gèrent le catalogue, transfèrent du stock entre
-emplacements, réalisent les inventaires et passent les commandes
-fournisseurs, dont le cycle de vie (commandée, expédiée, en livraison, livrée)
-est contrôlé par une machine à états. Le tableau de bord signale les produits
-passés sous leur seuil minimum et propose de les commander en un clic. Les
-fournisseurs disposent d'un portail cloisonné où ils ne voient que leurs
-produits et leurs commandes. Une messagerie interne relie les acteurs selon
-des règles de contact par rôle, et un journal d'audit conserve les actions
-sensibles.
-
-Techniquement, OptiStock repose sur une architecture microservices :
-neuf projets Spring Boot 4 en Java 17 : un serveur de configuration
-centralisée, un annuaire Eureka, une passerelle API et cinq services métier,
-plus une application web Thymeleaf. Les données sont réparties dans quatre
-bases PostgreSQL et une base MongoDB. La sécurité s'appuie sur des jetons JWT
-signés, validés à la passerelle puis par chaque service, sur des contrôles de
-rôles au niveau des méthodes et sur une protection contre l'accès aux données
-d'autrui (IDOR). L'ensemble est conteneurisé avec Docker, testé par 75 tests
-automatisés et un parcours fonctionnel de 72 vérifications dans un vrai
-navigateur, et intégré par un pipeline GitHub Actions.
-
-## Chiffres clés
+Côté technique, l'application est découpée en neuf projets Spring Boot 4
+(Java 17) : un serveur de configuration, un annuaire Eureka, une passerelle
+d'API, cinq services métier et une interface web Thymeleaf. Les données sont
+réparties entre quatre bases PostgreSQL et une base MongoDB. Chaque requête
+porte un jeton JWT signé, vérifié par la passerelle puis par le service
+appelé. L'ensemble se lance avec Docker Compose et chaque modification est
+testée par une chaîne d'intégration continue.
 
 | Indicateur | Valeur |
 |---|---|
-| Modules Maven indépendants | 9 |
-| Points d'accès REST (API) | 56 |
-| Écrans de l'application web | 17 |
-| Bases de données | 4 PostgreSQL + 1 MongoDB |
-| Tables relationnelles | 10 |
-| Tests automatisés JUnit (dont 9 de contexte Spring) | 75 |
-| Vérifications fonctionnelles E2E (Playwright) | 72 |
-| Rôles applicatifs | 4 |
+| Projets Maven indépendants | 9 |
+| Routes de l'API REST | 56 |
+| Écrans | 17 |
+| Bases de données | 4 PostgreSQL + 1 MongoDB (10 tables) |
+| Tests automatisés JUnit | 75, tous réussis |
+| Vérifications dans un vrai navigateur (Playwright) | 72, toutes réussies |
