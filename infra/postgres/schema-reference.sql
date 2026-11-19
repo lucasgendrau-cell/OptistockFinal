@@ -49,6 +49,7 @@ CREATE TABLE product (
 CREATE TABLE stock (
     id bigint NOT NULL,
     quantity integer NOT NULL,
+    version bigint DEFAULT 0 NOT NULL,
     location_id bigint NOT NULL,
     product_id bigint NOT NULL
 );

@@ -18,12 +18,8 @@ messagerie interne et journal d'audit.
 > projet. Les données visibles sur les captures sont des données de
 > démonstration.
 
-| | |
-|---|---|
-| Candidat | Lucas Giacobazzi Gendrau |
-| Organisme de formation | La Plateforme |
-| Session | 2026 |
-| Code source | GitHub : `lucasgendrau-cell/OptistockFinal` |
+Le code source complet est sur GitHub, dans le dépôt
+`lucasgendrau-cell/OptistockFinal`.
 
 ## Compétences du référentiel
 
