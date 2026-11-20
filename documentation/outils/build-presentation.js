@@ -57,7 +57,8 @@ let s = slide('TITRE', 'OptiStock', `Bonjour. Je vais vous présenter OptiStock,
 Durée visée : environ 35 minutes de présentation, avec une démonstration, puis les questions.
 Phrase d'accroche : « Une PME qui découvre ses ruptures de stock quand l'atelier s'arrête : c'est le problème que j'ai voulu résoudre. »`);
 s.addText([{ text: 'Pilotage des stocks pour une PME industrielle', options: { breakLine: true } },
-  { text: 'Soutenance : Titre professionnel Concepteur Développeur d\'Applications', options: { fontSize: 16, color: HEX.accent2 } }], { placeholder: 'body' });
+  { text: 'Lucas Giacobazzi Gendrau', options: { fontSize: 20, bold: true, color: HEX.lt1, breakLine: true } },
+  { text: 'Titre professionnel Concepteur Développeur d\'Applications - La Plateforme - Session 2026', options: { fontSize: 16, color: HEX.accent2 } }], { placeholder: 'body' });
 
 // ---------------- 1 bis. Stack technique (la presentation commence par la stack, consigne de soutenance)
 s = slide('CONTENU', 'Stack technique', `Je commence par la stack technique, pour que vous ayez tout de suite le cadre.
@@ -93,11 +94,11 @@ STACK.forEach(([cat, items], r) => {
 // ---------------- 2. Déroulé
 s = slide('CONTENU', 'Déroulé de la présentation', `Annoncer le plan : je suivrai le cycle de vie du projet, du besoin jusqu'à la mise en production, en m'arrêtant sur les choix et les difficultés réelles.
 Préciser que la démonstration intervient au milieu, après l'architecture.`);
-const steps = [['Le besoin', 'Contexte, objectifs, acteurs'], ['Conception', 'Maquettes, architecture, données'], ['Réalisation', 'Démonstration, code métier, sécurité'],
-  ['Qualité et DevOps', 'Tests, Docker, intégration continue'], ['Retour d\'expérience', 'Difficultés, veille, bilan']];
-steps.forEach(([h, b], i) => { const x = 0.6 + i * 2.48; badge(s, i + 1, x, 1.7);
-  s.addText(h, { x, y: 2.4, w: 2.3, h: 0.5, fontSize: 18, bold: true, color: C.text1, isTextBox: true, margin: 0 });
-  s.addText(b, { x, y: 2.95, w: 2.25, h: 1.0, fontSize: 14, color: C.text2, isTextBox: true, margin: 0, valign: 'top' }); });
+const steps = [['Stack technique', 'Les technologies utilisées'], ['Le besoin', 'Contexte, objectifs, acteurs'], ['Conception', 'Maquettes, architecture, données'], ['Réalisation', 'Démonstration, code métier, sécurité'],
+  ['Qualité et DevOps', 'Tests, Docker, intégration continue'], ['Bilan', 'Difficultés, veille, retour d\'expérience']];
+steps.forEach(([h, b], i) => { const x = 0.6 + i * 2.05; badge(s, i + 1, x, 1.7);
+  s.addText(h, { x, y: 2.4, w: 1.95, h: 0.5, fontSize: 17, bold: true, color: C.text1, isTextBox: true, margin: 0 });
+  s.addText(b, { x, y: 2.95, w: 1.9, h: 1.0, fontSize: 14, color: C.text2, isTextBox: true, margin: 0, valign: 'top' }); });
 s.addImage(fit(img('captures/admin-dashboard.png'), 3.2, 4.15, 6.9, 2.75));
 
 // ---------------- Section 1
@@ -153,8 +154,8 @@ card(s, 9.3, 1.35, 3.4, 5.4, 'Infrastructure', '', {});
 s.addText(bullets(['config-server : configuration centralisée (Git SSH)', 'discovery : annuaire Eureka', 'gateway : point d\'entrée, validation JWT',
   'web-app : interface Thymeleaf', 'Feign : appels entre services, JWT relayé']), { x: 9.45, y: 2.05, w: 3.15, h: 4.5, fontSize: 14, color: C.text1, valign: 'top', isTextBox: true });
 
-s = slide('CONTENU', 'Pourquoi des microservices ? Un choix assumé', `Être honnête : pour ce volume, un monolithe modulaire aurait suffi. Je l'assume et je sais l'argumenter dans les deux sens.
-Trois bénéfices réels ici : cloisonnement d'un acteur externe (défense en profondeur), isolement des fonctions secondaires (audit/messagerie en panne = stock OK), démonstration d'une architecture distribuée.
+s = slide('CONTENU', 'Pourquoi des microservices', `Pour le volume d'une PME, un monolithe modulaire aurait suffi : je le dis au jury avant qu'il ne me le demande, et je sais défendre les deux options.
+J'ai choisi les microservices pour trois raisons concrètes : des fournisseurs extérieurs utilisent l'application et chaque service revérifie leurs droits ; si la messagerie ou l'audit tombe, le stock continue de fonctionner ; et c'est le type d'architecture qu'on rencontre en entreprise.
 Coûts traités : configuration centralisée, Docker Compose, références logiques vérifiées par Feign.`);
 const cols = [['Ce que j\'y gagne', ['Cloisonnement fort du fournisseur externe', 'Panne locale ≠ panne globale (audit, messagerie)', 'Une base par service, évolutions indépendantes', 'Compétences d\'architecture distribuée'], C.accent3],
   ['Ce que ça coûte', ['Démarrage et configuration plus complexes', 'Sécurité dupliquée dans chaque service', 'Pas de clé étrangère entre bases', 'Infrastructure plus lourde'], C.accent4],
@@ -314,7 +315,7 @@ src.forEach(([h, b], i) => { const y = 1.4 + i * 0.92; s.addShape(pres.shapes.OV
 s.addText('Résultat : 3 anomalies expliquées par 3 phrases → audit dans audit_db, 4 tests de sécurité au vert', { x: 0.6, y: 5.3, w: 12.1, h: 0.9, fontSize: 16, bold: true, color: C.accent3, isTextBox: true });
 
 s = slide('CONTENU', 'Bilan et perspectives', `Bilan : les 6 objectifs atteints, chiffres vérifiés.
-Regard critique : microservices surdimensionnés pour ce volume, sécurité dupliquée, ddl-auto update à remplacer par Flyway, audit best-effort.
+Regard critique : microservices surdimensionnés pour ce volume, sécurité dupliquée, ddl-auto update à remplacer par Flyway, audit envoyé au mieux (un événement peut se perdre).
 Perspectives prioritaires : Flyway, RS256/Keycloak + refresh token, bus d'événements (outbox), réception de commande → entrée de stock automatique, observabilité.
 Bilan personnel : passer du développement d'une application à la conception d'un système.`);
 stat(s, 0.6, 1.35, 2.9, '6/6', 'objectifs atteints', C.accent3);
@@ -322,7 +323,7 @@ stat(s, 3.6, 1.35, 2.9, '56', 'routes REST', C.accent1);
 stat(s, 6.6, 1.35, 2.9, '17', 'écrans', C.accent1);
 stat(s, 9.6, 1.35, 3.1, '9', 'services conteneurisés', C.accent1);
 card(s, 0.6, 3.5, 5.9, 3.15, 'Regard critique', '', {});
-s.addText(bullets(['Microservices surdimensionnés pour ce volume', 'Configuration de sécurité dupliquée', 'Schéma géré par Hibernate (ddl-auto)', 'Audit « best-effort » : perte possible']), { x: 0.75, y: 4.15, w: 5.6, h: 2.4, fontSize: 15, color: C.text1, valign: 'top', isTextBox: true });
+s.addText(bullets(['Microservices surdimensionnés pour ce volume', 'Configuration de sécurité dupliquée', 'Schéma géré par Hibernate (ddl-auto)', 'Audit envoyé au mieux : perte possible']), { x: 0.75, y: 4.15, w: 5.6, h: 2.4, fontSize: 15, color: C.text1, valign: 'top', isTextBox: true });
 card(s, 6.8, 3.5, 5.9, 3.15, 'Perspectives', '', {});
 s.addText(bullets(['Flyway, ddl-auto validate', 'RS256 / Keycloak, jeton de rafraîchissement', 'Bus d\'événements (outbox) pour l\'audit', 'Livraison → entrée de stock automatique', 'Prometheus, Grafana, OpenTelemetry']), { x: 6.95, y: 4.15, w: 5.6, h: 2.4, fontSize: 15, color: C.text1, valign: 'top', isTextBox: true });
 
