@@ -2,7 +2,7 @@
 
 Ce guide sert à une seule chose : te permettre de dérouler la présentation
 d'OptiStock sans stress, dans le temps, en montrant ce que le jury veut voir.
-Il suit les 26 diapositives du fichier `OptiStock-Soutenance-CDA.pptx`, dans
+Il suit les 39 diapositives du fichier `OptiStock-Soutenance-CDA.pptx`, dans
 l'ordre. Pour chaque diapositive tu trouves le temps à viser, ce qu'il faut
 dire (en mots simples, à adapter à ta façon de parler), ce qu'il faut montrer,
 et le piège à éviter.
@@ -32,16 +32,25 @@ au milieu de son bilan donne l'impression inverse.
 
 | Partie | Diapositives | Temps visé | Cumul |
 |---|---|:---:|:---:|
-| Ouverture et stack technique | 1 à 3 | 3 min | 3 min |
-| Le besoin | 4 à 6 | 4 min | 7 min |
-| Conception | 7 à 11 | 7 min | 14 min |
-| Réalisation, dont la démonstration | 12 à 17 | 13 min | 27 min |
-| Qualité et DevOps | 18 à 21 | 4 min 30 | 31 min 30 |
-| Retour d'expérience et bilan | 22 à 26 | 3 min 30 | 35 min |
+| Ouverture et stack technique | 1 à 3 | 2 min 30 | 2 min 30 |
+| Le besoin | 4 à 6 | 3 min 30 | 6 min |
+| Conception | 7 à 13 | 7 min | 13 min |
+| Démonstration | 14 et 15 | 6 min 30 | 19 min 30 |
+| L'application écran par écran | 16 à 26 | 2 min 30 | 22 min |
+| Composants métier et sécurité | 27 à 30 | 6 min | 28 min |
+| Qualité et DevOps | 31 à 34 | 4 min | 32 min |
+| Retour d'expérience et bilan | 35 à 39 | 3 min | 35 min |
+
+**Pourquoi 39 diapositives tiennent en 35 minutes.** Les onze diapositives
+« écran par écran » (16 à 26) reprennent ce que tu viens de montrer dans la
+démonstration. Si la démo s'est bien passée, tu les passes très vite, 15
+secondes chacune, juste pour souligner un point. Si la démo a échoué, elles
+deviennent ton plan B et remplacent la démo, dans le même temps (voir la
+partie « Diapositives 16 à 26 » de la section 3).
 
 Note les cumuls sur une petite fiche posée à côté de ton ordinateur. Si à la
-diapositive 12 tu es à 18 minutes au lieu de 14, tu sais que tu dois
-raccourcir la partie sécurité (voir la section 6).
+diapositive 14 tu es à 17 minutes au lieu de 13, tu sais que tu dois
+raccourcir (voir la section 6).
 
 ## 2. Préparation avant le jour J
 
@@ -125,7 +134,7 @@ Puis une phrase pour accrocher :
 **Piège.** Ne commence pas par « Alors... euh... donc je vais vous présenter ».
 Les premières secondes fixent l'impression du jury.
 
-### Diapositive 2 : Stack technique - 1 min 30
+### Diapositive 2 : Stack technique - 1 min
 
 **Ce que tu montres.** Les logos, de gauche à droite, sans tous les lire.
 
@@ -156,7 +165,7 @@ C'est un atout, pas une faiblesse.
 Diapositive de transition. Ne la commente pas, dis juste « Commençons par le
 besoin » et passe à la suivante.
 
-### Diapositive 5 : Cinq problèmes constatés chez le client - 2 min
+### Diapositive 5 : Cinq problèmes constatés chez le client - 1 min 30
 
 **Ce que tu dis.** Raconte, ne lis pas. Imagine que tu décris la situation à
 quelqu'un qui n'a jamais mis les pieds dans l'entreprise.
@@ -195,7 +204,7 @@ choix de sécurité et d'architecture. Dis-le :
 
 « Passons à la conception. »
 
-### Diapositive 8 : Du wireframe à l'écran final - 1 min 30
+### Diapositive 8 : Du wireframe à l'écran final - 1 min
 
 **Ce que tu montres.** Avec la main ou le pointeur, va de gauche (wireframe)
 à droite (écran final).
@@ -211,7 +220,25 @@ Ajoute un mot sur l'accessibilité :
 > « Dès les maquettes, j'ai fait attention aux contrastes et à la navigation au
 > clavier, en suivant le RGAA. »
 
-### Diapositive 9 : Architecture : 9 microservices - 2 min
+### Diapositive 9 : Wireframes, la structure avant le style - 30 s
+
+Ne commente pas les quatre images une par une. Montre seulement le portail
+fournisseur :
+
+> « Dès le wireframe, j'avais prévu ce bandeau qui rappelle au fournisseur
+> qu'il ne voit que ses propres données. La sécurité a été pensée dès la
+> conception, pas ajoutée à la fin. »
+
+### Diapositive 10 : Maquettes et prototype cliquable - 30 s
+
+> « La maquette applique la charte graphique. Le prototype, lui, est cliquable :
+> il m'a permis de vérifier l'enchaînement des écrans de chaque rôle avant
+> d'écrire la moindre ligne de code. »
+
+Si le jury veut le voir, il est dans `documentation/maquettage/prototype/index.html`.
+Propose-le plutôt pendant les questions.
+
+### Diapositive 11 : Architecture : 9 microservices - 2 min
 
 C'est une diapositive clé. Prends ton temps.
 
@@ -230,7 +257,7 @@ pointeur, de gauche à droite.
 connais (8080, 8222, 8081 à 8085, 8761, 8888), mais ils n'apportent rien à
 l'explication.
 
-### Diapositive 10 : Pourquoi des microservices - 1 min 30
+### Diapositive 12 : Pourquoi des microservices - 1 min 30
 
 C'est la question que le jury posera presque sûrement. Autant y répondre toi-même,
 avant qu'il la pose.
@@ -248,7 +275,7 @@ avant qu'il la pose.
 est argumenté et que tu en connais le coût. Le jury ne cherche pas le « bon »
 choix, il cherche un choix réfléchi.
 
-### Diapositive 11 : Données : Merise et une base par service - 1 min 30
+### Diapositive 13 : Données : Merise et une base par service - 1 min 30
 
 > « Pour les données, j'ai suivi **Merise** : le **MCD** pour les concepts
 > métier, le **MLD** pour les tables, le **MPD** pour le script PostgreSQL. Il y
@@ -261,13 +288,13 @@ Un exemple concret aide beaucoup :
 > « Par exemple, le stock est tenu par couple produit et emplacement, avec une
 > contrainte d'unicité, et la quantité ne peut jamais être négative. »
 
-### Diapositive 12 : Réalisation (section) - 10 s
+### Diapositive 14 : Réalisation (section) - 10 s
 
 > « Je vous propose maintenant de voir l'application en fonctionnement. »
 
 Et tu bascules sur le navigateur.
 
-### Diapositive 13 : Démonstration : parcours en 4 rôles - 7 min
+### Diapositive 15 : Démonstration : parcours en 4 rôles - 6 min 30
 
 Voir la **section 4** pour le déroulé détaillé, clic par clic.
 
@@ -278,10 +305,42 @@ Voir la **section 4** pour le déroulé détaillé, clic par clic.
 
 **Phrase de sortie de la démo :**
 
-> « Voilà le parcours complet. Je reviens sur la présentation pour vous montrer
-> ce qui se passe derrière deux de ces actions. »
+> « Voilà le parcours complet. Je reviens sur la présentation : je repasse
+> rapidement sur chaque écran pour souligner un point, puis je vous montre ce
+> qui se passe dans le code derrière deux de ces actions. »
 
-### Diapositive 14 : Composant métier : le mouvement de stock - 2 min
+### Diapositives 16 à 26 : l'application écran par écran - 2 min 30 au total
+
+Ces onze diapositives montrent chacune une capture de l'application. Elles ont
+**deux usages** :
+
+- **La démo s'est bien passée** : tu les fais défiler à bon rythme, environ
+  15 secondes chacune, en disant **une seule phrase** par écran (colonne
+  ci-dessous). Le jury a déjà vu l'application, ne la lui remontre pas en
+  détail.
+- **La démo a échoué** : elles deviennent ta démonstration. Prends alors 30 à
+  40 secondes par écran et raconte le parcours comme si tu cliquais (voir la
+  section 7).
+
+| Diapo | Écran | La phrase à dire |
+|:--:|:-------------|:----------------------------------------------|
+| 16 | Connexion et menu adapté au rôle | « Un seul message d'erreur, et chacun ne voit que les menus de son rôle ; la vraie protection reste côté serveur. » |
+| 17 | Tableau de bord | « Les alertes sont en haut : c'est la réponse au premier problème, la rupture découverte trop tard. » |
+| 18 | Catalogue | « La validation est faite deux fois : dans le formulaire pour le confort, dans l'API pour la sécurité. » |
+| 19 | Référentiels | « C'est la clé étrangère de la base qui refuse la suppression ; je traduis ce refus en message clair. » |
+| 20 | Opérations de stock | « L'employé ne voit que l'entrée et la sortie ; transfert et inventaire sont réservés au manager. » |
+| 21 | Historique des mouvements | « Un mouvement ne se modifie jamais, et son auteur vient du jeton signé. » |
+| 22 | Commandes | « Le fournisseur est déduit du produit, et seule l'étape suivante du statut est proposée. » |
+| 23 | Portail fournisseur | « À gauche ce que voit le fournisseur, à droite le manager : même écran, données filtrées par le jeton. » |
+| 24 | Messagerie | « Les destinataires proposés dépendent du rôle, et c'est vérifié côté serveur. » |
+| 25 | Comptes et audit | « Un compte fournisseur est lié à son fournisseur, c'est ce lien qui alimente le jeton ; l'audit garde la trace. » |
+| 26 | Accessibilité et mobile | « Navigation au clavier, contrastes vérifiés, couleurs toujours doublées d'un texte, et affichage adapté au mobile. » |
+
+**Piège.** Ne te laisse pas embarquer à tout réexpliquer. Si tu sens que tu
+passes plus de 30 secondes sur un écran alors que la démo a marché, enchaîne :
+« Je passe vite, vous l'avez vu en démonstration. »
+
+### Diapositive 27 : Composant métier : le mouvement de stock - 1 min 30
 
 Tu viens de faire une sortie de stock dans la démo, c'est le moment de montrer
 le code derrière.
@@ -299,7 +358,7 @@ Ajoute le point qui impressionne souvent :
 > personnes sortent la même pièce au même moment, aucune des deux sorties n'est
 > perdue. Je l'ai testé avec vingt sorties simultanées. »
 
-### Diapositive 15 : Composant métier : le cycle de vie d'une commande - 1 min 30
+### Diapositive 28 : Composant métier : le cycle de vie d'une commande - 1 min 30
 
 > « Une commande passe par quatre statuts : commandée, expédiée, en livraison,
 > livrée. **Pas de saut, pas de retour en arrière.** Si on tente de passer
@@ -312,7 +371,7 @@ Puis le lien entre services :
 > et quel est son fournisseur. C'est comme ça que je garde la cohérence sans clé
 > étrangère entre les bases. »
 
-### Diapositive 16 : Sécurité : défense en profondeur - 2 min
+### Diapositive 29 : Sécurité : défense en profondeur - 1 min 30
 
 > « La sécurité est en plusieurs couches. Les mots de passe sont **hachés avec
 > BCrypt**. À la connexion, l'utilisateur reçoit un **jeton JWT signé**. Côté
@@ -325,7 +384,7 @@ Puis le lien entre services :
 **Image qui aide.** « C'est comme un bâtiment : un badge à l'entrée, mais aussi
 un contrôle à la porte de chaque bureau. »
 
-### Diapositive 17 : Sécurité : IDOR et OWASP Top 10 - 1 min 30
+### Diapositive 30 : Sécurité : IDOR et OWASP Top 10 - 1 min 30
 
 > « Le risque le plus concret dans mon application, c'est l'**IDOR** : un
 > fournisseur qui change le numéro dans l'adresse pour voir les commandes d'un
@@ -334,22 +393,26 @@ un contrôle à la porte de chaque bureau. »
 > service le compare à la donnée demandée. Vous l'avez vu dans la démo : refus
 > immédiat. J'ai passé l'application en revue avec l'**OWASP Top 10**. »
 
-### Diapositive 18 : Qualité et DevOps (section) - 10 s
+### Diapositive 31 : Qualité et DevOps (section) - 10 s
 
 « Comment je me suis assuré que tout ça fonctionne. »
 
-### Diapositive 19 : Tests : 75 automatisés + 72 vérifications E2E - 1 min 30
+### Diapositive 32 : Tests : 75 automatisés + 72 vérifications E2E - 1 min 30
 
 > « Il y a **75 tests automatisés** avec JUnit et Mockito : des tests unitaires
 > sur les règles métier, et des tests de contrôleurs qui vérifient les droits
 > et les codes d'erreur. Et **72 vérifications de bout en bout** avec
 > Playwright, dans un vrai navigateur, qui rejouent les parcours des quatre
-> rôles. Tout passe. »
+> rôles. Ils n'étaient pas au vert du premier coup : ils m'ont fait trouver de
+> vrais bugs, que j'ai corrigés un par un. »
 
-**Piège.** Ne dis jamais « couverture de 100 % » ou « zéro bug ». Dis « tous les
-tests passent » et « les parcours principaux sont couverts ».
+**Piège.** Ne dis jamais « couverture de 100 % » ou « zéro bug ». Parle plutôt
+de ce que les tests ont apporté (les bugs trouvés) et de ce qu'ils ne couvrent
+pas encore : la charge (performance), et une exécution de la CI sur GitHub que
+tu dois encore confirmer. Si le jury demande si tout passe aujourd'hui, réponds
+simplement oui, et propose de lancer un test devant lui.
 
-### Diapositive 20 : Jeu d'essai : la sortie de stock - 1 min 30
+### Diapositive 33 : Jeu d'essai : la sortie de stock - 1 min
 
 > « Voici un jeu d'essai sur la sortie de stock. Pour chaque cas : la donnée en
 > entrée, le résultat attendu et le résultat **réellement obtenu**. Une sortie
@@ -359,7 +422,7 @@ tests passent » et « les parcours principaux sont couverts ».
 
 Montre une ligne du tableau avec le pointeur, pas toutes.
 
-### Diapositive 21 : Docker, configuration centralisée et CI - 1 min 30
+### Diapositive 34 : Docker, configuration centralisée et CI - 1 min 30
 
 > « Pour le déploiement, chaque service a son **Dockerfile**, et **Docker
 > Compose** lance les onze conteneurs, bases comprises, **en une seule
@@ -371,11 +434,11 @@ Montre une ligne du tableau avec le pointeur, pas toutes.
 Sois honnête si on creuse : la CI est configurée et prête, mais dis seulement ce
 que tu as réellement vu tourner.
 
-### Diapositive 22 : Retour d'expérience (section) - 10 s
+### Diapositive 35 : Retour d'expérience (section) - 10 s
 
 « Pour finir, ce que ce projet m'a appris. »
 
-### Diapositive 23 : Difficultés réelles, causes racines - 1 min 30
+### Diapositive 36 : Difficultés réelles, causes racines - 1 min 15
 
 Choisis **deux** difficultés et raconte-les comme des petites enquêtes :
 symptôme, cause, solution.
@@ -396,7 +459,7 @@ avec Postman. »
 **Pourquoi c'est fort.** Le jury évalue ta capacité à résoudre des problèmes.
 Une difficulté bien racontée vaut plus qu'une fonctionnalité de plus.
 
-### Diapositive 24 : Veille et recherche en anglais - 1 min
+### Diapositive 37 : Veille et recherche en anglais - 45 s
 
 > « Spring Boot 4 est récent, et certaines propriétés ont changé. Par exemple,
 > l'adresse MongoDB était ignorée : j'ai trouvé dans la **documentation
@@ -406,10 +469,10 @@ Une difficulté bien racontée vaut plus qu'une fonctionnalité de plus.
 
 C'est la compétence « anglais technique » du référentiel : ne la saute pas.
 
-### Diapositive 25 : Bilan et perspectives - 1 min
+### Diapositive 38 : Bilan et perspectives - 45 s
 
-> « Les fonctionnalités prévues sont en place, testées et déployables en une
-> commande. Ce que je ferais ensuite : **Flyway** pour versionner les schémas
+> « Les besoins principaux du client sont couverts, et l'application se
+> déploie en une commande. Ce que je ferais ensuite : **Flyway** pour versionner les schémas
 > de base, **Keycloak** pour la gestion des identités, et une **file de
 > messages** pour l'audit, qui aujourd'hui est envoyé au mieux et peut être
 > perdu si le service est arrêté. »
@@ -417,7 +480,7 @@ C'est la compétence « anglais technique » du référentiel : ne la saute pas.
 Dire toi-même la limite de l'audit montre que tu connais ton projet mieux que
 quiconque.
 
-### Diapositive 26 : Merci - 15 s
+### Diapositive 39 : Merci - 15 s
 
 Ta dernière phrase, à connaître par cœur :
 
@@ -573,16 +636,16 @@ Quelques formules prêtes à l'emploi :
 
 ### Si tu es en retard
 
-Vérifie ton chronomètre à la diapositive 12 (avant la démo). Cible : 14 minutes.
+Vérifie ton chronomètre à la diapositive 14 (juste avant la démo). Cible : 13 minutes.
 
-| Retard à la diapositive 12 | Ce que tu coupes |
+| Retard à la diapositive 14 | Ce que tu coupes |
 |---|---|
-| 2 minutes | Diapositive 20 (jeu d'essai) en une phrase : « le détail est dans le dossier ». |
-| 4 minutes | En plus : démo étape 5 (audit) en 20 secondes, diapositive 24 (veille) en une phrase. |
-| 6 minutes ou plus | En plus : diapositives 16 et 17 regroupées en 1 minute, une seule difficulté sur la 23. |
+| 2 minutes | Diapositives 16 à 26 en 1 minute au total (« vous l'avez vu en démonstration »), diapositive 33 (jeu d'essai) en une phrase. |
+| 4 minutes | En plus : démo étape 5 (audit) en 20 secondes, diapositive 37 (veille) en une phrase. |
+| 6 minutes ou plus | En plus : diapositives 9 et 10 passées sans commentaire, diapositives 29 et 30 regroupées en 1 minute, une seule difficulté sur la 36. |
 
 **Ce que tu ne coupes jamais** : la démonstration (étapes 1 à 4), le
-« pourquoi des microservices » et le bilan. Ce sont les trois moments que le
+« pourquoi des microservices » (diapositive 12) et le bilan (diapositive 38). Ce sont les trois moments que le
 jury attend.
 
 ### Si tu es en avance
@@ -604,10 +667,11 @@ problème. Un incident bien géré peut même devenir un bon moment.
    et recharge la page. Tu peux l'expliquer au jury, ça montre que tu connais
    ton architecture.
 3. Si au bout d'une minute rien ne marche : passe au **plan B**. Reviens sur la
-   diapositive 13 et fais la démo **avec les captures d'écran**, en racontant
-   le même parcours. « Pour ne pas perdre de temps, je vous montre le parcours
-   sur ces captures, et je pourrai relancer l'application pendant les
-   questions. »
+   présentation et fais la démo **avec les diapositives 16 à 26**, une capture
+   par écran, en racontant le même parcours. « Pour ne pas perdre de temps, je
+   vous montre le parcours sur ces captures, et je pourrai relancer
+   l'application pendant les questions. » Prends 30 à 40 secondes par écran :
+   tu restes dans le temps prévu pour la démo.
 4. Pendant que tu continues la présentation, ne touche plus au terminal.
    Relance tout calmement au moment des questions.
 
@@ -687,8 +751,9 @@ l'épreuve.
 présenter OptiStock, une application web de pilotage des stocks pour une PME
 industrielle. »
 
-**Repères de temps** : diapo 4 à 3 min, diapo 7 à 7 min, diapo 12 à 14 min,
-diapo 18 à 27 min, diapo 22 à 31 min 30, fin à 35 min.
+**Repères de temps** : diapo 4 à 2 min 30, diapo 7 à 6 min, diapo 14 à 13 min,
+diapo 16 à 19 min 30, diapo 27 à 22 min, diapo 31 à 28 min, diapo 35 à 32 min,
+fin à 35 min.
 
 **Comptes** : `admin` / `changeit`, `manager` / `manager123`, `employe` /
 `employe123`, `fournisseur` / `fournisseur123`.
@@ -698,13 +763,13 @@ diapo 18 à 27 min, diapo 22 à 31 min 30, fin à 35 min.
 (portail, Marquer expédiée, `/portail/2` refusé) → admin (audit).
 
 **Si 503** : attendre 30 secondes, recharger. **Si rien ne marche après 1 min** :
-plan B avec les captures de la diapositive 13.
+plan B avec les diapositives 16 à 26.
 
 **Les trois messages à faire passer** :
 
 1. J'ai compris un vrai besoin et je l'ai traduit en fonctionnalités.
 2. Chaque choix technique est argumenté, y compris ses limites.
-3. Tout ce que je montre a été exécuté et testé.
+3. Ce que je montre a été exécuté et testé, et je connais ce qui reste à faire.
 
 **Dernière phrase** : « Merci de votre attention. Je suis prêt à répondre à vos
 questions. »
