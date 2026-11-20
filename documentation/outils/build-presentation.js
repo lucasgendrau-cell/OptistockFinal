@@ -59,6 +59,37 @@ Phrase d'accroche : « Une PME qui découvre ses ruptures de stock quand l'ateli
 s.addText([{ text: 'Pilotage des stocks pour une PME industrielle', options: { breakLine: true } },
   { text: 'Soutenance : Titre professionnel Concepteur Développeur d\'Applications', options: { fontSize: 16, color: HEX.accent2 } }], { placeholder: 'body' });
 
+// ---------------- 1 bis. Stack technique (la presentation commence par la stack, consigne de soutenance)
+s = slide('CONTENU', 'Stack technique', `Je commence par la stack technique, pour que vous ayez tout de suite le cadre.
+Back-end : Java 17 et Spring Boot 4. Spring Cloud apporte la passerelle (Gateway), l'annuaire (Eureka), la configuration centralisée (Config Server) et les appels entre services (OpenFeign). Spring Security et les jetons JWT pour la sécurité, Hibernate / JPA pour l'accès aux données, Maven pour construire chaque module.
+Front-end : Thymeleaf avec du HTML, du CSS et du JavaScript sans framework, comme demandé.
+Données : PostgreSQL pour le métier (4 bases, une par service), MongoDB pour le journal d'audit.
+Tests : JUnit 5 et Mockito (75 tests), Playwright pour les 72 vérifications dans un vrai navigateur, SonarCloud prêt dans la CI.
+DevOps et outils : Docker et Docker Compose, GitHub Actions pour l'intégration continue, Git et GitHub, IntelliJ IDEA, Postman.`);
+const STACK = [
+  ['Back-end', [['openjdk', 'Java 17'], ['springboot', 'Spring Boot 4'], ['spring', 'Spring Cloud'], ['springsecurity', 'Spring Security'],
+    ['jsonwebtokens', 'JWT'], ['hibernate', 'Hibernate / JPA'], ['apachemaven', 'Maven']]],
+  ['Front-end', [['thymeleaf', 'Thymeleaf'], ['html5', 'HTML5'], ['css3', 'CSS3'], ['javascript', 'JavaScript']]],
+  ['Données', [['postgresql', 'PostgreSQL'], ['mongodb', 'MongoDB']]],
+  ['Tests et qualité', [['junit5', 'JUnit 5'], [null, 'Mockito'], [null, 'Playwright'], ['sonarcloud', 'SonarCloud']]],
+  ['DevOps et outils', [['docker', 'Docker'], ['githubactions', 'GitHub Actions'], ['git', 'Git'], ['github', 'GitHub'],
+    ['intellijidea', 'IntelliJ IDEA'], ['postman', 'Postman']]],
+];
+STACK.forEach(([cat, items], r) => {
+  const y = 1.32 + r * 1.1;
+  s.addText(cat, { x: 0.6, y, w: 2.0, h: 0.95, fontSize: 16, bold: true, color: C.text1, valign: 'middle', isTextBox: true, margin: 0 });
+  items.forEach(([logo, label], k) => {
+    const x = 2.7 + k * 1.44;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 1.32, h: 0.95, rectRadius: 0.08, fill: { color: C.background2 }, line: { type: 'none' }, objectName: 'tuile ' + label });
+    if (logo) {
+      s.addImage({ path: path.join(__dirname, 'logos', logo + '.png'), x: x + 0.46, y: y + 0.08, w: 0.4, h: 0.4, altText: 'Logo ' + label });
+      s.addText(label, { x: x + 0.04, y: y + 0.52, w: 1.24, h: 0.38, fontSize: 11, color: C.text1, align: 'center', valign: 'middle', isTextBox: true, margin: 0 });
+    } else {
+      s.addText(label, { x: x + 0.04, y: y + 0.1, w: 1.24, h: 0.75, fontSize: 13, bold: true, color: C.text2, align: 'center', valign: 'middle', isTextBox: true, margin: 0 });
+    }
+  });
+});
+
 // ---------------- 2. Déroulé
 s = slide('CONTENU', 'Déroulé de la présentation', `Annoncer le plan : je suivrai le cycle de vie du projet, du besoin jusqu'à la mise en production, en m'arrêtant sur les choix et les difficultés réelles.
 Préciser que la démonstration intervient au milieu, après l'architecture.`);
