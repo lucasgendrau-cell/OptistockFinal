@@ -6,15 +6,15 @@
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Liberation Sans", Arial, sans-serif; color: #1E293B; font-size: 9.6pt; line-height: 1.42; }
-  .page { width: 210mm; height: 297mm; padding: 13mm 15mm 11mm; display: flex; flex-direction: column; }
+  body { margin: 0; font-family: "Liberation Sans", Arial, sans-serif; color: #1E293B; font-size: 9.3pt; line-height: 1.38; }
+  .page { width: 210mm; height: 297mm; padding: 11mm 15mm 9mm; display: flex; flex-direction: column; }
   header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #F59E0B; padding-bottom: 4mm; }
   h1 { margin: 0; font-size: 30pt; letter-spacing: -.02em; color: #0F172A; }
   h1 span { color: #2563EB; }
   .sub { margin: 1mm 0 0; font-size: 11.5pt; color: #334155; max-width: 95mm; }
   .who { text-align: right; font-size: 9pt; color: #334155; line-height: 1.5; white-space: nowrap; }
   .who b { color: #0F172A; }
-  h2 { font-size: 11pt; color: #0F172A; margin: 3.8mm 0 1.4mm; }
+  h2 { font-size: 11pt; color: #0F172A; margin: 2.6mm 0 1.2mm; }
   h2::before { content: ""; display: inline-block; width: 2.4mm; height: 2.4mm; background: #2563EB; border-radius: 50%; margin-right: 2mm; vertical-align: 1px; }
   p { margin: 0 0 1.6mm; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 7mm; }
@@ -88,26 +88,30 @@ config-server :8888 · Eureka :8761</div>
   <i>HttpOnly</i> et protection CSRF côté navigateur, verrouillage optimiste contre les modifications simultanées du stock.
   Analyse au regard de l'OWASP Top 10.</p>
 
-  <h2>Qualité, en chiffres</h2>
+  <h2>Le projet en chiffres</h2>
   <div class="stats">
-    <div class="stat"><b>9</b><span>services</span></div>
+    <div class="stat"><b>9</b><span>services Spring Boot</span></div>
+    <div class="stat"><b>4</b><span>rôles avec des droits distincts</span></div>
+    <div class="stat"><b>5</b><span>bases de données (4 PostgreSQL, 1 MongoDB)</span></div>
     <div class="stat"><b>56</b><span>routes d'API</span></div>
     <div class="stat"><b>17</b><span>écrans</span></div>
-    <div class="stat"><b>75/75</b><span>tests JUnit réussis</span></div>
-    <div class="stat"><b>72/72</b><span>vérifications dans un vrai navigateur</span></div>
     <div class="stat"><b>1</b><span>commande pour tout lancer (Docker)</span></div>
   </div>
+
+  <h2>Limites connues</h2>
+  <p>Schéma des bases encore créé par Hibernate (Flyway à mettre en place) ; audit envoyé sans garantie, un événement peut
+  être perdu si le service d'audit est arrêté ; HTTPS à activer en production. Les microservices sont plus lourds que
+  nécessaire pour ce volume : choix assumé et argumenté dans le dossier, avec les suites prévues (Flyway, Keycloak, file de messages).</p>
 
   <h2>Démarche et apports</h2>
   <div class="grid">
     <ul>
       <li>Cahier des charges, user stories, wireframes, maquettes, prototype cliquable.</li>
-      <li>Méthode agile en itérations courtes : rien n'est « terminé » sans avoir été exécuté et testé.</li>
+      <li>Méthode agile en itérations courtes, tests unitaires et tests dans un vrai navigateur écrits au fil du projet.</li>
       <li>Jeux d'essai réels, dont un test de 20 sorties de stock simultanées sans perte.</li>
     </ul>
     <ul>
       <li>Vrais problèmes résolus par leur cause : mot réservé SQL, jeton non transmis entre services, propriété renommée en Spring Boot 4 (trouvée dans la documentation anglaise).</li>
-      <li>Choix des microservices argumenté, limites connues et suites prévues (Flyway, Keycloak, file de messages).</li>
     </ul>
   </div>
 
