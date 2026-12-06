@@ -58,9 +58,3 @@ Détails : [README-DOCKER.md](README-DOCKER.md).
 cd stock-service && ./mvnw verify        # par module
 cd e2e-tests && npm install && npm test  # pile démarrée
 ```
-
-## Documentation
-Le dossier [`documentation/`](documentation/) contient le dossier de projet
-pour le jury (PDF), la présentation (PPTX), la préparation aux questions,
-le cahier des charges, la modélisation Merise, l'API, la sécurité, la
-déclaration RGAA et le guide SonarCloud.
